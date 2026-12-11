@@ -9,16 +9,17 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header class="hero">
     <div class="hero-inner">
       <div class="sun" aria-hidden="true"></div>
+      <button id="mute" class="mute" type="button" aria-label="Couper le son">🔊</button>
       <p class="kicker">Le QG de la bande</p>
-      <h1>Vacances <span>été 2027</span></h1>
-      <p class="tagline">12 destinations, 1 seul gagnant, 0 excuse.</p>
+      <h1 id="logo">Vacances <span>été 2027</span></h1>
+      <p class="tagline" id="tagline">12 destinations, 1 seul gagnant, 0 excuse.</p>
     </div>
     <div class="waves" aria-hidden="true"></div>
   </header>
@@ -35,7 +36,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

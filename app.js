@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const QG = window.QG;
-  const { MOIS, MOIS_IMPOSSIBLE, RANKS, TIERS, DEST, ROLES, DUREES, REACT_MOIS, REACT_VOTE } = QG;
+  const { MOIS, MOIS_IMPOSSIBLE, RANKS, TIERS, DEST, ROLES, DUREES, REACT_MOIS, REACT_VOTE, TAGLINES, LOADING, TOMATO, VETO } = QG;
   const ND = DEST.length;
   const app = document.getElementById("app");
   const S = { rows: [], loaded: false, error: null, view: "qg", me: null, i: 0, draft: null, factIdx: 0 };
@@ -47,6 +47,42 @@
       setTimeout(() => c.remove(), 5500);
     }
   }
+
+  // ------------------------------------------------------- bruitages goofy
+  const SFX = (() => {
+    let ctx = null, muted = store.get("qg_mute") === "1";
+    const ac = () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); return ctx; } catch (e) { return null; } };
+    function tone(type, f0, f1, dur, vol, delay) {
+      const c = ac(); if (!c || muted) return;
+      const t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+      g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02);
+    }
+    function noise(dur, vol) {
+      const c = ac(); if (!c || muted) return;
+      const b = c.createBuffer(1, c.sampleRate * dur, c.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      f.type = "lowpass"; f.frequency.value = 900; g.gain.value = vol || .4;
+      s.buffer = b; s.connect(f).connect(g).connect(c.destination); s.start();
+    }
+    return {
+      get muted() { return muted; },
+      toggle() { muted = !muted; store.set("qg_mute", muted ? "1" : null); return muted; },
+      boing() { const p = 1 + Math.random() * .4; tone("sine", 180 * p, 620 * p, .12, .12); tone("sine", 620 * p, 260 * p, .18, .1, .1); },
+      pop() { tone("triangle", 500, 1200, .08, .12); },
+      tada() { [523, 659, 784, 1046].forEach((f, i) => tone("square", f, f, .18, .06, i * .09)); },
+      sad() { [392, 370, 349].forEach((f, i) => tone("sawtooth", f, f * .98, .35, .07, i * .38)); tone("sawtooth", 330, 250, .9, .07, 1.14); },
+      ding() { tone("triangle", 1320, 1300, 1.2, .14); tone("sine", 2640, 2600, .8, .05); },
+      splat() { noise(.25, .5); tone("sine", 160, 60, .2, .2); },
+      honk() { tone("square", 260, 230, .22, .08); tone("square", 330, 300, .22, .06); }
+    };
+  })();
+  document.addEventListener("click", e => {
+    if (e.target.closest(".chip, .month-btn, .week, .role, .who, .tier")) SFX.boing();
+    else if (e.target.closest(".btn, .linkish")) SFX.pop();
+  }, true);
 
   // ------------------------------------------------- calendrier réel 2027
   // Semaines du samedi au samedi, de juin à septembre 2027.
@@ -192,7 +228,7 @@
   }
   function view() {
     if (S.error && !S.loaded) return errorView();
-    if (!S.loaded) return el("div", { class: "loading" }, el("div", { class: "spin", text: "🌴" }), el("p", { text: "Chargement du QG…" }));
+    if (!S.loaded) return el("div", { class: "loading" }, el("div", { class: "spin", text: "🌴" }), el("p", { text: pick(LOADING) }));
     switch (S.view) {
       case "repondre": return wizard();
       case "destinations": return destinationsView();
@@ -240,6 +276,9 @@
           el("div", null, el("div", { class: "name", text: r.prenom }),
             el("div", { class: "small muted", text: role ? `${role.e} ${role.t}` : Math.round(p * 100) + " % rempli" }))),
         el("div", { class: "titre", text: "🏷️ " + s.title }),
+        p < 1 ? el("div", { class: "shame-actions" },
+          el("button", { class: "tomato-btn", type: "button", title: "Lancer une tomate", onclick: e => throwTomato(e.currentTarget.closest(".pote"), r.prenom), text: "🍅 Tomate" }),
+          el("button", { class: "tomato-btn", type: "button", title: "Cloche de la honte", onclick: e => { SFX.ding(); const c = e.currentTarget.closest(".pote"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); toast(`🔔 HONTE ! HONTE ! HONTE ! (${r.prenom})`); }, text: "🔔 Honte" })) : null,
         el("div", { class: "bar" }, el("i", { style: `width:${Math.round(p * 100)}%` })),
         el("div", { class: "checks" },
           el("span", { text: (hasDispos(r) ? "✅" : ordre(r).length ? "🕐" : "❌") + " Dispos" }),
@@ -292,10 +331,54 @@
         el("button", { class: "linkish", onclick: () => { S.factIdx = (S.factIdx + 1 + Math.floor(Math.random() * (ND - 1))) % ND; render(); }, text: "🔀 Un autre" })),
       el("p", null, el("b", { text: `${d.emoji} ${d.name} : ` }), d.fact));
 
+    const testZone = el("details", { class: "card test-zone" },
+      el("summary", { text: "🧪 Zone de test (à supprimer quand le site sera définitif)" }),
+      el("p", { class: "small muted", text: "Remet TOUTES les réponses de TOUT le monde à zéro. Les prénoms restent. Il faut le code secret." }),
+      el("button", { class: "btn red", type: "button", onclick: resetAll, text: "🧨 Tout remettre à zéro" }));
     return el("div", null, countdown, banner,
       el("h2", { class: "section-title", text: "🚨 Le mur de la honte" }), wall,
       el("h2", { class: "section-title", text: "📊 Où on en est" }), stats, el("div", { style: "height:12px" }),
-      weeksCard, months, fact);
+      weeksCard, months, fact, testZone);
+  }
+  let tomatoes = 0;
+  function throwTomato(card, name) {
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const t = el("div", { class: "flying-tomato", text: "🍅" });
+    t.style.left = (window.innerWidth / 2) + "px"; t.style.top = (window.innerHeight - 80) + "px";
+    document.body.append(t);
+    requestAnimationFrame(() => { t.style.left = (r.left + r.width / 2) + "px"; t.style.top = (r.top + r.height / 2) + "px"; t.style.transform = "translate(-50%,-50%) rotate(720deg) scale(1.4)"; });
+    setTimeout(() => {
+      t.remove(); SFX.splat();
+      const s = el("div", { class: "splat", text: "💥" });
+      s.style.left = (20 + Math.random() * 60) + "%"; s.style.top = (20 + Math.random() * 50) + "%";
+      card.append(s); setTimeout(() => s.remove(), 2500);
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      tomatoes++;
+      toast(pick(TOMATO).replace("{p}", name) + (tomatoes % 5 === 0 ? ` (${tomatoes} tomates lancées, calme-toi)` : ""));
+    }, 650);
+  }
+  function modal(emoji, title, text, yes, no, withInput) {
+    return new Promise(res => {
+      const input = withInput ? el("input", { type: "password", placeholder: "Code secret", autocomplete: "off" }) : null;
+      const close = v => { ov.remove(); res(v); };
+      const ov = el("div", { class: "overlay", onclick: e => { if (e.target === ov) close(false); } },
+        el("div", { class: "modal pop" }, el("div", { class: "q-emoji bounce", text: emoji }), el("h2", { class: "q-title", text: title }), el("p", { class: "quip", text: text }),
+          input,
+          el("div", { class: "actions" }, el("button", { class: "btn ghost", onclick: () => close(false), text: no }), el("button", { class: "btn red", onclick: () => close(input ? input.value.trim() || false : true), text: yes }))));
+      document.body.append(ov);
+      if (input) input.focus();
+    });
+  }
+  async function resetAll() {
+    const code = await modal("🧨", "Tout remettre à zéro ?", "Toutes les réponses de tout le monde vont disparaître (les prénoms restent). Les fantômes vont adorer. Tape le code secret :", "BOOM 💥", "Non, pitié", true);
+    if (!code) return;
+    const { data, error } = await sb.rpc("reset_qg", { code });
+    if (error) { SFX.sad(); toast(/code/i.test(error.message) ? "❌ Mauvais code, petit malin." : "Oups : " + error.message, true); return; }
+    SFX.tada(); confetti(["🧨", "💥", "🧹", "✨"]);
+    toast(`🧹 Base remise à zéro (${data} potes). Tout le monde redevient un boulet !`);
+    S.draft = null; S.i = 0; store.set("qg_me", null); S.me = null;
+    load();
   }
   const stat = (k, v) => el("div", { class: "stat" }, el("div", { class: "k", text: k }), el("div", { class: "v", text: v }));
 
@@ -469,7 +552,7 @@
     [5, 4, 3, 2, 1].forEach(k => {
       const t = TIERS[k];
       list.append(el("button", { class: "tier", type: "button", "data-v": String(k), style: `background:${t.color}`,
-        onclick: () => { d.palier = k; paint(); toast(t.ill + " " + t.verdict); if (k === 5) confetti(["💸", "💎", "🤑", "👑"]); if (k === 1) confetti(["🐕", "🪫", "🥲"]); } },
+        onclick: () => { d.palier = k; paint(); toast(t.ill + " " + t.verdict); if (k === 5) { SFX.tada(); confetti(["💸", "💎", "🤑", "👑"]); } if (k === 1) { SFX.sad(); confetti(["🐕", "🪫", "🥲"]); } } },
         el("div", { class: "ill", text: t.ill }),
         el("div", null, el("b", { text: t.label }),
           el("span", { class: "gauge", text: "█".repeat(k) + "░".repeat(5 - k) + "  " }), el("span", { class: "amt", text: eur(t.amount) }))));
@@ -494,7 +577,13 @@
     });
     RANKS.forEach((rk, i) => grid.append(el("button", { class: "rank", type: "button",
       onclick: async () => {
+        if (i === RANKS.length - 1 && d.votes[dest.id] !== i) {
+          SFX.honk();
+          const sure = await modal("💀", "VETO ?!", pick(VETO), "Oui, veto 💀", "Non, j'ai paniqué 😅");
+          if (!sure) { toast("😅 Ouf. La tante est déçue."); return; }
+        }
         d.votes[dest.id] = i; paint();
+        if (i === 0) SFX.tada(); else if (i >= 5) SFX.sad(); else SFX.boing();
         toast(pick(REACT_VOTE[i]));
         if (i === 0) confetti(["🔥", dest.emoji, "🎉"]);
         const ok = await save({ votes: { ...d.votes } });
@@ -521,7 +610,7 @@
 
   function screenFin() {
     const r = meRow() || {}, s = shame(r), p = progress(r);
-    if (p >= 1) setTimeout(() => confetti(), 100);
+    if (p >= 1) setTimeout(() => { confetti(); SFX.tada(); }, 100);
     const role = r.role ? ROLES.find(x => x.t === r.role) : null;
     return [el("div", { class: p >= 1 ? "certif" : "" },
       el("div", { class: "big-emoji bounce", text: p >= 1 ? "😇" : s.face }),
@@ -617,6 +706,23 @@
   S.factIdx = Math.floor(Math.random() * ND);
   const sun = document.querySelector(".sun");
   if (sun) sun.addEventListener("click", () => { sun.classList.toggle("spin-sun"); toast(pick(["☀️ Mode apéro activé 🍹", "☀️ Crème solaire indice 50, merci.", "☀️ Il fait chaud ici, non ?"])); });
+
+  // goofy : slogan qui tourne, bouton son, easter egg, emojis flottants
+  const tag = document.getElementById("tagline");
+  if (tag && TAGLINES) { let ti = 0; setInterval(() => { ti = (ti + 1) % TAGLINES.length; tag.classList.remove("pop"); void tag.offsetWidth; tag.textContent = TAGLINES[ti]; tag.classList.add("pop"); }, 6000); }
+  const mute = document.getElementById("mute");
+  if (mute) { mute.textContent = SFX.muted ? "🔇" : "🔊"; mute.addEventListener("click", () => { const m = SFX.toggle(); mute.textContent = m ? "🔇" : "🔊"; if (!m) SFX.honk(); toast(m ? "🔇 Silence. Rabat-joie." : "🔊 Le son est de retour, pouet pouet."); }); }
+  const logo = document.getElementById("logo");
+  let logoClicks = 0, logoTimer;
+  if (logo) logo.addEventListener("click", () => {
+    logoClicks++; clearTimeout(logoTimer); logoTimer = setTimeout(() => { logoClicks = 0; }, 1500);
+    SFX.boing();
+    if (logoClicks >= 5) { logoClicks = 0; document.body.classList.add("kro"); SFX.honk(); toast("🍺 MODE KRO ACTIVÉ. Tout tangue un peu."); confetti(["🍺", "🍻", "🥴"]); setTimeout(() => document.body.classList.remove("kro"), 7000); }
+  });
+  const floaters = el("div", { class: "floaters", "aria-hidden": "true" }, ["🦆", "🩴", "🍍", "🦩", "🌴", "🍉", "🛟", "🦀"].map((e, k) => {
+    const f = el("span", { text: e }); f.style.left = (k * 12.5 + Math.random() * 6) + "%"; f.style.animationDelay = (-Math.random() * 30) + "s"; f.style.animationDuration = (22 + Math.random() * 16) + "s"; return f;
+  }));
+  document.body.prepend(floaters);
 
   const cfg = window.QG_CONFIG || {};
   if (!window.supabase || !window.supabase.createClient) { app.replaceChildren(setupView("La librairie Supabase n'a pas pu se charger (connexion internet ?).")); return; }

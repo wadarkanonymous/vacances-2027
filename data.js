@@ -68,6 +68,30 @@ window.QG = {
     ["💀 VETO ! Ta tante sera ravie.", "💀 Plutôt mourir. Compris."]
   ],
 
+  TAGLINES: [
+    "12 destinations, 1 seul gagnant, 0 excuse.",
+    "Approuvé par la tante de Clément. Enfin, presque.",
+    "Site 100 % artisanal, 0 % sérieux.",
+    "Aucun pote n'a été maltraité pendant la création de ce site (sauf Paul).",
+    "Sponsorisé par personne. Même pas par Kro.",
+    "Conseil de sécurité : ne laissez pas Max choisir l'hôtel.",
+    "Si tu lis ça, t'as toujours pas voté."
+  ],
+  LOADING: [
+    "Réveil de Paul en cours…", "Négociation avec la tante de Clément…", "Gonflage des bouées…",
+    "Recherche du passeport de Simon…", "Chargement des excuses de Lucas…", "Calibrage du mur de la honte…"
+  ],
+  TOMATO: [
+    "🍅 En pleine face ! {p} a senti passer celle-là.", "🍅 SPLAT. {p} est désormais une bruschetta.",
+    "🍅 Tomate livrée à {p}. Accusé de réception : aucun.", "🍅 {p} esquive… non, raté. Il esquive rien.",
+    "🍅 {p} vient de recevoir sa dose de vitamines."
+  ],
+  VETO: [
+    "T'es sûr ? Ta tante a déjà imprimé ton badge de stagiaire.",
+    "Un veto, c'est -5 points. C'est violent. Confirme, terroriste du vote.",
+    "Attention : ce veto sera raconté au mariage de quelqu'un."
+  ],
+
   DEST: [
     { id: 1, name: "Albanie", sub: "Riviera (Ksamil, Dhërmi)", zone: "🌍 Europe – Balkans", emoji: "🏖️",
       langs: "Albanais (shqip) · grec (minorité du sud)", meteo: "☀️ 30-35°C, mer à ~25°C",

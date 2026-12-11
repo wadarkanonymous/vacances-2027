@@ -80,3 +80,27 @@ notify pgrst, 'reload schema';
 
 -- Vérification : doit afficher les 6 potes
 select prenom, mois_ordre, semaines, palier, updated_at from public.participants order by prenom;
+
+-- =====================================================================
+-- 7) PHASE DE TEST : remise à zéro de toutes les réponses depuis le site
+--    Le code secret est vérifié ici, dans la base (il n'apparaît pas dans le site).
+--    ⚠️ Remplace CHANGE-MOI par ton code avant de lancer, et supprime cette
+--    fonction quand le site est définitif :  drop function public.reset_qg(text);
+-- =====================================================================
+create or replace function public.reset_qg(code text) returns int
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if code is distinct from 'CHANGE-MOI' then
+    raise exception 'Mauvais code';
+  end if;
+  update public.participants set
+    mois_ideal = null, dates = null, mois_planb = null, mois_impossible = null,
+    duree = null, mot = null, palier = null, role = null,
+    votes = '{}'::jsonb, mois_ordre = '[]'::jsonb, mois_impossibles = '[]'::jsonb, semaines = '[]'::jsonb
+  where true;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.reset_qg(text) from public;
+grant execute on function public.reset_qg(text) to anon, authenticated;
