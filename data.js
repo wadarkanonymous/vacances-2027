@@ -30,6 +30,44 @@ window.QG = {
          verdict: "Vacances à la Benoît : un transat, une Kro tiède et le jardin de tes darons" }
   },
 
+  ROLES: [
+    { e: "🎧", t: "Le DJ", d: "Contrôle l'enceinte et la playlist de la voiture" },
+    { e: "🍳", t: "Le cuistot", d: "Pâtes carbo à 3h du mat, c'est lui" },
+    { e: "🗺️", t: "Le GPS humain", d: "« Je connais un raccourci » (il connaît pas)" },
+    { e: "📸", t: "Le photographe", d: "300 photos par jour, 2 où t'as les yeux ouverts" },
+    { e: "💳", t: "Le banquier", d: "Avance les frais, relance sur Lydia pendant 6 mois" },
+    { e: "🚗", t: "Le chauffeur", d: "Sobre (presque) et responsable du plein" },
+    { e: "🍻", t: "L'ambianceur", d: "Lance les soirées, finit dernier" },
+    { e: "😴", t: "Le dormeur pro", d: "Capable de dormir dans un tuk-tuk" },
+    { e: "🧴", t: "Le daron", d: "Crème solaire, trousse à pharmacie et réveil à 7h" },
+    { e: "🐌", t: "Le boulet assumé", d: "Oublie son passeport, mais avec le sourire" }
+  ],
+
+  DUREES: [
+    { max: 4, t: "🏃 Le week-end prolongé" },
+    { max: 8, t: "🧳 La semaine classique" },
+    { max: 12, t: "✈️ Le bon trip" },
+    { max: 16, t: "🌍 Le gros trip" },
+    { max: 60, t: "🏝️ Nomade. T'as pas de taf ?" }
+  ],
+
+  REACT_MOIS: {
+    "Juin": "🌞 Juin en n°1 : le malin qui évite les prix de juillet.",
+    "Juillet": "😎 Juillet en n°1 : un grand classique.",
+    "Août": "🏖️ Août en n°1 : t'aimes la foule et les prix qui piquent.",
+    "Septembre": "🧠 Septembre en n°1 : le cerveau du groupe (basse saison)."
+  },
+
+  REACT_VOTE: [
+    ["🔥 Validé ! On prépare les valises.", "🔥 Direct dans le top, ça.", "🔥 La frappe, c'est noté."],
+    ["😏 Pas mal les bzez, noté.", "😏 Ok, ça te chauffe un peu.", "😏 Solide."],
+    ["🍺 Noté. Sous réserve de bière fraîche.", "🍺 Ça passe… si y'a un bar."],
+    ["🥱 Tiède… comme ta motivation le lundi.", "🥱 Bof bof, noté."],
+    ["🤡 Ok, pour toi c'est une blague.", "🤡 Vu. Tu rigoles pas avec ça."],
+    ["🚽 Direct à la poubelle.", "🚽 Tirage de chasse effectué."],
+    ["💀 VETO ! Ta tante sera ravie.", "💀 Plutôt mourir. Compris."]
+  ],
+
   DEST: [
     { id: 1, name: "Albanie", sub: "Riviera (Ksamil, Dhërmi)", zone: "🌍 Europe – Balkans", emoji: "🏖️",
       langs: "Albanais (shqip) · grec (minorité du sud)", meteo: "☀️ 30-35°C, mer à ~25°C",

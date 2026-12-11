@@ -65,5 +65,18 @@ begin
   end if;
 end $$;
 
+
+-- =====================================================================
+-- 6) V2 : mois classés par priorité, semaines réelles du calendrier 2027, rôle dans la bande
+-- =====================================================================
+alter table public.participants
+  add column if not exists mois_ordre       jsonb not null default '[]'::jsonb check (pg_column_size(mois_ordre) < 300),
+  add column if not exists mois_impossibles jsonb not null default '[]'::jsonb check (pg_column_size(mois_impossibles) < 300),
+  add column if not exists semaines         jsonb not null default '[]'::jsonb check (pg_column_size(semaines) < 1500),
+  add column if not exists role             text check (char_length(role) <= 60);
+
+grant update (mois_ordre, mois_impossibles, semaines, role) on public.participants to anon, authenticated;
+notify pgrst, 'reload schema';
+
 -- Vérification : doit afficher les 6 potes
-select prenom, mois_ideal, palier, updated_at from public.participants order by prenom;
+select prenom, mois_ordre, semaines, palier, updated_at from public.participants order by prenom;
