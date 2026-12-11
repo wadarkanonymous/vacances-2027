@@ -1,0 +1,69 @@
+-- =====================================================================
+--  QG Vacances 2027 : création de la base Supabase
+--  À coller en entier dans Supabase > SQL Editor > New query, puis "Run".
+--  Le script peut être relancé sans risque (il ne supprime aucune réponse).
+-- =====================================================================
+
+-- 1) La table : une ligne par pote
+create table if not exists public.participants (
+  prenom          text primary key,
+  mois_ideal      text check (mois_ideal in ('Juin','Juillet','Août','Septembre','Peu importe')),
+  dates           text check (char_length(dates) <= 80),
+  mois_planb      text check (mois_planb in ('Juin','Juillet','Août','Septembre','Peu importe')),
+  mois_impossible text check (mois_impossible in ('Aucun','Juin','Juillet','Août','Septembre')),
+  duree           int  check (duree between 1 and 60),
+  mot             text check (char_length(mot) <= 140),
+  palier          int  check (palier between 1 and 5),
+  votes           jsonb not null default '{}'::jsonb check (pg_column_size(votes) < 2000),
+  updated_at      timestamptz not null default now()
+);
+
+-- 2) La bande (pour ajouter quelqu'un plus tard : ajoute une ligne ici et relance)
+insert into public.participants (prenom) values
+  ('Tibo'), ('Lucas'), ('Simon'), ('Max'), ('Clément'), ('Paul')
+on conflict (prenom) do nothing;
+
+-- 3) Date de dernière modif automatique
+create or replace function public.touch_updated_at() returns trigger
+language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end $$;
+
+drop trigger if exists trg_touch_participants on public.participants;
+create trigger trg_touch_participants
+  before update on public.participants
+  for each row execute function public.touch_updated_at();
+
+-- 4) Sécurité : tout le monde lit, tout le monde peut modifier les réponses,
+--    mais personne ne peut créer, supprimer ou renommer un pote depuis le site.
+alter table public.participants enable row level security;
+
+drop policy if exists "lecture pour tous" on public.participants;
+create policy "lecture pour tous" on public.participants
+  for select to anon, authenticated using (true);
+
+drop policy if exists "modif des reponses" on public.participants;
+create policy "modif des reponses" on public.participants
+  for update to anon, authenticated using (true) with check (true);
+
+grant usage on schema public to anon, authenticated;
+revoke all on public.participants from anon, authenticated;
+grant select on public.participants to anon, authenticated;
+grant update (mois_ideal, dates, mois_planb, mois_impossible, duree, mot, palier, votes)
+  on public.participants to anon, authenticated;
+
+-- 5) Temps réel : le site se met à jour tout seul quand quelqu'un répond
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'participants'
+  ) then
+    alter publication supabase_realtime add table public.participants;
+  end if;
+end $$;
+
+-- Vérification : doit afficher les 6 potes
+select prenom, mois_ideal, palier, updated_at from public.participants order by prenom;

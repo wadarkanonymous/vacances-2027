@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>🌴 QG Vacances 2027</title>
+  <meta name="description" content="Le QG de la bande pour organiser les vacances de l'été 2027.">
+  <meta name="theme-color" content="#ff6b35">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="sun" aria-hidden="true"></div>
+      <p class="kicker">Le QG de la bande</p>
+      <h1>Vacances <span>été 2027</span></h1>
+      <p class="tagline">12 destinations, 1 seul gagnant, 0 excuse.</p>
+    </div>
+    <div class="waves" aria-hidden="true"></div>
+  </header>
+
+  <nav id="tabs" class="tabs" aria-label="Navigation">
+    <button data-view="qg"><span>🏠</span>QG</button>
+    <button data-view="repondre"><span>📝</span>Répondre</button>
+    <button data-view="destinations"><span>🌍</span>Destinations</button>
+    <button data-view="podium"><span>🏆</span>Podium</button>
+  </nav>
+
+  <main id="app" class="wrap" aria-live="polite"></main>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
