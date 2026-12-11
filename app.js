@@ -129,14 +129,18 @@
         el("div", { class: "modal tweet-modal pop" },
           el("h2", { class: "q-title", text: pick(["📨 Réponse envoyée ! Petite pause culturelle :", "✅ Enregistré. Récompense :", "🎁 Bravo, t'as gagné un post :", "📡 Transmission reçue. Le QG te dit :"]) }),
           box,
+          el("p", { class: "center small" }, el("a", { href: t.url, target: "_blank", rel: "noopener", text: "Ouvrir sur X ↗" })),
           el("div", { class: "actions" }, el("button", { class: "btn", onclick: close, text: "Continuer →" }))));
       document.body.append(ov);
       loadTwttr().then(tw => {
         const fallback = () => box.replaceChildren(el("p", { class: "center" }, el("a", { href: t.url, target: "_blank", rel: "noopener", class: "btn sea", text: "👀 Voir le post sur X" })));
         if (!tw) return fallback();
         const holder = el("div"); box.replaceChildren(holder);
+        let done = false;
+        const check = () => { if (done) return; done = true; const fr = holder.querySelector("iframe"); if (!fr || fr.offsetHeight < 60) fallback(); };
+        setTimeout(check, 8000);
         tw.widgets.createTweet(t.id, holder, { lang: "fr", dnt: true, align: "center", conversation: "none" })
-          .then(node => { if (!node) fallback(); }).catch(fallback);
+          .then(node => { if (!node) { done = true; fallback(); } else setTimeout(check, 2500); }).catch(() => { done = true; fallback(); });
       });
     });
   }
