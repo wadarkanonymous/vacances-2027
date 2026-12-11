@@ -1,0 +1,40 @@
+// 🎞️ TES IMAGES ET GIF FUN
+// 1) Dépose tes fichiers dans le dossier "gifs" du site (sur GitHub : ouvre le dossier gifs → Add file → Upload files).
+// 2) Ajoute une ligne ci-dessous pour dire OÙ l'afficher. Copie-colle une ligne existante et change-la.
+//
+// "ecran" = où l'image apparaît :
+//   Écrans du questionnaire : "qui", "mois", "impossibles", "semaines", "duree", "role", "mot", "budget",
+//                             "vote1" à "vote12" (vote1 = Albanie … vote12 = Australie), "fin"
+//   Page d'accueil :          "accueil"
+//   Événements (popup 3 s) :  "frappe" (vote 🔥), "veto" (confirmation du veto 💀), "tomate", "milli" (palier riche),
+//                             "benoit" (palier 200 €), "reset"
+//   Au hasard pendant les votes : "hasard" (1 chance sur 3 qu'une de ces images s'affiche sur un écran de vote)
+//
+// "image" = "gifs/nom-du-fichier.gif" (ou .png, .jpg, .webp, .svg) — respecte bien les majuscules !
+// "texte" = petite légende sous l'image (facultatif)
+//
+// ⚠️ Mets uniquement des images que tu as le droit d'utiliser (les tiennes, ou de sites prévus pour ça comme GIPHY/Tenor).
+
+window.QG_FUN = [
+  { ecran: "mois", image: "gifs/exemple.svg", texte: "Ceci est un exemple. Remplace-moi !" },
+
+  // Exemples à décommenter (enlève les // au début) :
+  // { ecran: "budget", image: "gifs/argent.gif", texte: "Moi devant mon compte en banque" },
+  // { ecran: "veto",   image: "gifs/non.gif" },
+  // { ecran: "frappe", image: "gifs/hype.gif", texte: "LA FRAPPE" },
+  // { ecran: "hasard", image: "gifs/lol1.gif" },
+  // { ecran: "hasard", image: "gifs/lol2.gif" },
+  // { ecran: "fin",    image: "gifs/bravo.gif", texte: "Citoyen modèle" },
+];
+
+// 🐦 TWEETS AFFICHÉS QUAND ON VALIDE UNE ÉTAPE DU QUESTIONNAIRE
+// Colle ici les liens des posts X (copie le lien du post : https://x.com/pseudo/status/123…).
+// À chaque fois qu'un pote valide une étape (bouton "Suivant", fin du questionnaire), un post est tiré au hasard.
+window.QG_TWEETS = [
+  "https://x.com/gnomoambulantxt/status/2131229734457450805",
+  "https://x.com/Tashster/status/2131483008800596019",
+  "https://x.com/joeshitposts/status/2131483912698290231",
+  "https://x.com/krinkleus/status/2131455719790821405",
+];
+// Probabilité d'afficher un post à chaque validation (1 = toujours, 0.5 = une fois sur deux, 0 = jamais)
+window.QG_TWEET_CHANCE = 1;

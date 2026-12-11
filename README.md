@@ -42,6 +42,14 @@ window.QG_CONFIG = {
 
 ---
 
+## 🎞️ Ajouter tes images / GIF fun
+1. Sur GitHub, ouvre le dossier **`gifs`** → **Add file → Upload files** → glisse tes images → **Commit changes**.
+2. Ouvre **`fun.js`** → icône ✏️ (Edit) → ajoute une ligne, par ex. `{ ecran: "budget", image: "gifs/argent.gif", texte: "Moi devant mon compte" },` → **Commit changes**.
+3. Une minute plus tard, c'est en ligne. La liste des emplacements possibles est expliquée en haut de `fun.js`.
+
+## 🐦 Posts X affichés au hasard
+Dans **`fun.js`**, la liste `window.QG_TWEETS` contient des liens de posts X. À chaque validation d'une étape du questionnaire, un post est tiré au hasard et affiché (intégration officielle X : le post reste hébergé chez X). Ajoute ou enlève des liens à la main, et règle la fréquence avec `window.QG_TWEET_CHANCE`.
+
 ## Gestion courante
 
 | Je veux… | Comment |

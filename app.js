@@ -84,6 +84,63 @@
     else if (e.target.closest(".btn, .linkish")) SFX.pop();
   }, true);
 
+  // --------------------------------------------- images fun (dossier gifs/)
+  const FUN = (Array.isArray(window.QG_FUN) ? window.QG_FUN : []).filter(f => f && typeof f.image === "string" && typeof f.ecran === "string" && (/^gifs\//.test(f.image) || /^https:\/\//.test(f.image)));
+  const funFor = k => FUN.filter(f => f.ecran === k);
+  function funBlock(k, randomPool) {
+    let list = funFor(k);
+    if (!list.length && randomPool && Math.random() < 1 / 3) { const h = funFor("hasard"); if (h.length) list = [pick(h)]; }
+    if (!list.length) return null;
+    return el("div", { class: "fun-imgs" }, list.map(f => el("figure", { class: "fun-img pop" },
+      el("img", { src: f.image, alt: f.texte || "", loading: "lazy", onerror: e => { e.target.closest("figure").remove(); } }),
+      f.texte ? el("figcaption", { text: f.texte }) : null)));
+  }
+  function funPop(k) {
+    const l = funFor(k); if (!l.length) return;
+    const f = pick(l);
+    const p = el("div", { class: "fun-pop", onclick: () => p.remove() }, el("figure", { class: "fun-img pop" },
+      el("img", { src: f.image, alt: f.texte || "", onerror: () => p.remove() }), f.texte ? el("figcaption", { text: f.texte }) : null));
+    document.body.append(p); setTimeout(() => p.remove(), 3200);
+  }
+
+  // ------------------------------------------- posts X au hasard (fun.js)
+  const TWEETS = (Array.isArray(window.QG_TWEETS) ? window.QG_TWEETS : [])
+    .map(u => { const m = /^https:\/\/(?:x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/(\d{5,25})/.exec(String(u || "").trim()); return m ? { url: m[0], id: m[1] } : null; }).filter(Boolean);
+  const TWEET_CHANCE = typeof window.QG_TWEET_CHANCE === "number" ? window.QG_TWEET_CHANCE : 1;
+  let twttrPromise = null, lastTweet = null;
+  function loadTwttr() {
+    if (twttrPromise) return twttrPromise;
+    twttrPromise = new Promise(res => {
+      if (window.twttr && window.twttr.widgets) return res(window.twttr);
+      const s = document.createElement("script"); s.src = "https://platform.twitter.com/widgets.js"; s.async = true; s.charset = "utf-8";
+      s.onload = () => { const t0 = Date.now(); (function wait() { if (window.twttr && window.twttr.widgets) res(window.twttr); else if (Date.now() - t0 > 6000) res(null); else setTimeout(wait, 100); })(); };
+      s.onerror = () => res(null);
+      document.head.append(s);
+    });
+    return twttrPromise;
+  }
+  function showTweet() {
+    if (!TWEETS.length || Math.random() >= TWEET_CHANCE) return Promise.resolve();
+    let t = pick(TWEETS); if (TWEETS.length > 1) while (t === lastTweet) t = pick(TWEETS); lastTweet = t;
+    return new Promise(res => {
+      const box = el("div", { class: "tweet-box" }, el("div", { class: "small muted", text: "🐦 Chargement du post…" }));
+      const close = () => { ov.remove(); res(); };
+      const ov = el("div", { class: "overlay", onclick: e => { if (e.target === ov) close(); } },
+        el("div", { class: "modal tweet-modal pop" },
+          el("h2", { class: "q-title", text: pick(["📨 Réponse envoyée ! Petite pause culturelle :", "✅ Enregistré. Récompense :", "🎁 Bravo, t'as gagné un post :", "📡 Transmission reçue. Le QG te dit :"]) }),
+          box,
+          el("div", { class: "actions" }, el("button", { class: "btn", onclick: close, text: "Continuer →" }))));
+      document.body.append(ov);
+      loadTwttr().then(tw => {
+        const fallback = () => box.replaceChildren(el("p", { class: "center" }, el("a", { href: t.url, target: "_blank", rel: "noopener", class: "btn sea", text: "👀 Voir le post sur X" })));
+        if (!tw) return fallback();
+        const holder = el("div"); box.replaceChildren(holder);
+        tw.widgets.createTweet(t.id, holder, { lang: "fr", dnt: true, align: "center", conversation: "none" })
+          .then(node => { if (!node) fallback(); }).catch(fallback);
+      });
+    });
+  }
+
   // ------------------------------------------------- calendrier réel 2027
   // Semaines du samedi au samedi, de juin à septembre 2027.
   const MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -335,7 +392,7 @@
       el("summary", { text: "🧪 Zone de test (à supprimer quand le site sera définitif)" }),
       el("p", { class: "small muted", text: "Remet TOUTES les réponses de TOUT le monde à zéro. Les prénoms restent. Il faut le code secret." }),
       el("button", { class: "btn red", type: "button", onclick: resetAll, text: "🧨 Tout remettre à zéro" }));
-    return el("div", null, countdown, banner,
+    return el("div", null, funBlock("accueil"), countdown, banner,
       el("h2", { class: "section-title", text: "🚨 Le mur de la honte" }), wall,
       el("h2", { class: "section-title", text: "📊 Où on en est" }), stats, el("div", { style: "height:12px" }),
       weeksCard, months, fact, testZone);
@@ -354,7 +411,7 @@
       s.style.left = (20 + Math.random() * 60) + "%"; s.style.top = (20 + Math.random() * 50) + "%";
       card.append(s); setTimeout(() => s.remove(), 2500);
       card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-      tomatoes++;
+      tomatoes++; funPop("tomate");
       toast(pick(TOMATO).replace("{p}", name) + (tomatoes % 5 === 0 ? ` (${tomatoes} tomates lancées, calme-toi)` : ""));
     }, 650);
   }
@@ -363,7 +420,7 @@
       const input = withInput ? el("input", { type: "password", placeholder: "Code secret", autocomplete: "off" }) : null;
       const close = v => { ov.remove(); res(v); };
       const ov = el("div", { class: "overlay", onclick: e => { if (e.target === ov) close(false); } },
-        el("div", { class: "modal pop" }, el("div", { class: "q-emoji bounce", text: emoji }), el("h2", { class: "q-title", text: title }), el("p", { class: "quip", text: text }),
+        el("div", { class: "modal pop" }, emoji === "💀" ? funBlock("veto") : null, el("div", { class: "q-emoji bounce", text: emoji }), el("h2", { class: "q-title", text: title }), el("p", { class: "quip", text: text }),
           input,
           el("div", { class: "actions" }, el("button", { class: "btn ghost", onclick: () => close(false), text: no }), el("button", { class: "btn red", onclick: () => close(input ? input.value.trim() || false : true), text: yes }))));
       document.body.append(ov);
@@ -375,7 +432,7 @@
     if (!code) return;
     const { data, error } = await sb.rpc("reset_qg", { code });
     if (error) { SFX.sad(); toast(/code/i.test(error.message) ? "❌ Mauvais code, petit malin." : "Oups : " + error.message, true); return; }
-    SFX.tada(); confetti(["🧨", "💥", "🧹", "✨"]);
+    SFX.tada(); confetti(["🧨", "💥", "🧹", "✨"]); funPop("reset");
     toast(`🧹 Base remise à zéro (${data} potes). Tout le monde redevient un boulet !`);
     S.draft = null; S.i = 0; store.set("qg_me", null); S.me = null;
     load();
@@ -415,7 +472,8 @@
       el("div", { class: "flight-track" }, el("i", { style: `width:${pct}%` }), el("span", { class: "plane", style: `left:${pct}%`, text: "✈️" })));
     const screens = { mois: screenMois, impossibles: screenImpossibles, semaines: screenSemaines, duree: screenDuree, role: screenRole, mot: screenMot, budget: screenBudget, fin: screenFin };
     const body = id.startsWith("vote") ? screenVote(Number(id.slice(4))) : screens[id]();
-    return el("div", { class: "wizard" }, head, el("div", { class: "screen pop" }, body));
+    const fun = id.startsWith("vote") ? funBlock("vote" + (Number(id.slice(4)) + 1), true) : funBlock(id);
+    return el("div", { class: "wizard" }, head, el("div", { class: "screen pop" }, fun, body));
   }
   function nav(onNext, opts) {
     opts = opts || {};
@@ -426,14 +484,14 @@
         const b = e.currentTarget; b.disabled = true;
         const ok = await onNext();
         b.disabled = false;
-        if (ok !== false) go(S.i + 1);
+        if (ok !== false) { await showTweet(); go(S.i + 1); }
       }, text: opts.label || "Suivant →" }));
   }
   const Q = (emoji, title, quip) => [el("div", { class: "q-emoji bounce", text: emoji }), el("h2", { class: "q-title", text: title }), quip ? el("p", { class: "quip", text: quip }) : null];
 
   function screenQui() {
     return el("div", { class: "screen pop" },
-      Q("👋", "Salut ! T'es qui ?", "Clique sur ton prénom. Pas de triche, on voit tout 👀"),
+      funBlock("qui"), Q("👋", "Salut ! T'es qui ?", "Clique sur ton prénom. Pas de triche, on voit tout 👀"),
       el("div", { class: "who-grid" }, S.rows.map(r => el("button", { class: "who", onclick: () => startAs(r.prenom) },
         shame(r).face + " " + r.prenom, el("small", { text: Math.round(progress(r) * 100) + " % rempli" })))));
   }
@@ -552,7 +610,7 @@
     [5, 4, 3, 2, 1].forEach(k => {
       const t = TIERS[k];
       list.append(el("button", { class: "tier", type: "button", "data-v": String(k), style: `background:${t.color}`,
-        onclick: () => { d.palier = k; paint(); toast(t.ill + " " + t.verdict); if (k === 5) { SFX.tada(); confetti(["💸", "💎", "🤑", "👑"]); } if (k === 1) { SFX.sad(); confetti(["🐕", "🪫", "🥲"]); } } },
+        onclick: () => { d.palier = k; paint(); toast(t.ill + " " + t.verdict); if (k === 5) { SFX.tada(); funPop("milli"); confetti(["💸", "💎", "🤑", "👑"]); } if (k === 1) { SFX.sad(); funPop("benoit"); confetti(["🐕", "🪫", "🥲"]); } } },
         el("div", { class: "ill", text: t.ill }),
         el("div", null, el("b", { text: t.label }),
           el("span", { class: "gauge", text: "█".repeat(k) + "░".repeat(5 - k) + "  " }), el("span", { class: "amt", text: eur(t.amount) }))));
@@ -583,11 +641,12 @@
           if (!sure) { toast("😅 Ouf. La tante est déçue."); return; }
         }
         d.votes[dest.id] = i; paint();
+        if (i === 0) funPop("frappe");
         if (i === 0) SFX.tada(); else if (i >= 5) SFX.sad(); else SFX.boing();
         toast(pick(REACT_VOTE[i]));
         if (i === 0) confetti(["🔥", dest.emoji, "🎉"]);
         const ok = await save({ votes: { ...d.votes } });
-        if (ok) setTimeout(() => { if (SCREENS[S.i] === "vote" + k) go(S.i + 1); }, 650);
+        if (ok) setTimeout(async () => { if (SCREENS[S.i] !== "vote" + k) return; if (k === ND - 1) await showTweet(); go(S.i + 1); }, 650);
       } },
       el("span", { class: "e", text: rk.emoji }), el("span", { text: rk.label }), el("span", { class: "p", text: (rk.pts > 0 ? "+" : "") + rk.pts }))));
     paint();
