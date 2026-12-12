@@ -153,6 +153,7 @@
       const ov = el("div", { class: "overlay", onclick: e => { if (e.target === ov) close(); } },
         el("div", { class: "modal tweet-modal pop" },
           el("h2", { class: "q-title", text: pick(["📨 Réponse envoyée ! Petite pause culturelle :", "✅ Enregistré. Récompense :", "🎁 Bravo, t'as gagné un post :", "📡 Transmission reçue. Le QG te dit :"]) }),
+          t.url ? el("div", { class: "play-hint", text: "▶️ CLIQUE SUR PLAY ▶️" }) : null,
           box,
           t.url ? el("p", { class: "center small" }, el("a", { href: t.url, target: "_blank", rel: "noopener", text: "Ouvrir sur X ↗" })) : null,
           el("div", { class: "actions" }, el("button", { class: "btn", onclick: close, text: "Continuer →" }))));
@@ -161,7 +162,7 @@
       document.addEventListener("keydown", esc);
       if (t.video || t.pic) return;
       loadTwttr().then(tw => {
-        const fallback = () => box.replaceChildren(el("p", { class: "center" }, el("a", { href: t.url, target: "_blank", rel: "noopener", class: "btn sea", text: "👀 Voir le post sur X" })));
+        const fallback = () => (ov.querySelector(".play-hint")?.remove(), box.replaceChildren(el("p", { class: "center" }, el("a", { href: t.url, target: "_blank", rel: "noopener", class: "btn sea", text: "👀 Voir le post sur X" }))));
         if (!tw) return fallback();
         const holder = el("div"); box.replaceChildren(holder);
         let done = false;
