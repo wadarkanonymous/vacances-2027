@@ -21,6 +21,8 @@ window.QG_FUN = [
   { ecran: "role",   image: "gifs/mec-lingerie.webp",      texte: "Le rôle que personne n'a choisi" },
   { ecran: "vote4",  image: "gifs/couscous-patriote.webp", texte: "Spécialité locale, 100 % tradition" },
   { ecran: "hasard", image: "gifs/bob-carlo.webp" },
+  { ecran: "mot",    image: "gifs/courgette-pc.webp",      texte: "Moi en train d'écrire au groupe" },
+  { ecran: "impossibles", image: "gifs/bebe-singe.webp",   texte: "Quand on me propose de partir en juin" },
   { ecran: "fin",    image: "gifs/bonhomme-pipi.webp",     texte: "Moi après avoir rempli le questionnaire" },
 
   // Exemples à décommenter (enlève les // au début) :
@@ -42,6 +44,7 @@ window.QG_TWEETS = [
   "https://x.com/Tashster/status/2131483008800596019",
   "https://x.com/joeshitposts/status/2131483912698290231",
   "https://x.com/krinkleus/status/2131455719790821405",
+  "https://x.com/quintuplepote/status/2112607612357460268",
 ];
 // Probabilité d'afficher un post à chaque validation (1 = toujours, 0.5 = une fois sur deux, 0 = jamais)
 window.QG_TWEET_CHANCE = 1;
