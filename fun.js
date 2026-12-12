@@ -45,6 +45,15 @@ window.QG_TWEETS = [
   "https://x.com/Tashster/status/2131483008800596019",
   "https://x.com/joeshitposts/status/2131483912698290231",
   "https://x.com/quintuplepote/status/2112607612357460268",
+  "https://x.com/tokyodilf/status/1781535937148727674",
+  "https://x.com/gifooc/status/2084617345763549524",
+  "https://x.com/gifshitpost/status/2130416537207234869",
+  "https://x.com/_jonathan50/status/2128234402773864465",
+  "https://x.com/dogecoinit/status/2128700385141694777",
+  "https://x.com/flanchota/status/2120259986404331687",
+  "https://x.com/weird_chase/status/2126294493754273966",
+  "https://x.com/ial3eez/status/2125938874707063034",
+  "https://x.com/hhhsdc/status/2127495397161435412",
 ];
 // Probabilité d'afficher un post OU une image à chaque validation (1 = toujours, 0.5 = une fois sur deux, 0 = jamais)
 window.QG_TWEET_CHANCE = 1;
