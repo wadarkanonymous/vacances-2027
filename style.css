@@ -463,3 +463,4 @@ body.kro { filter: hue-rotate(40deg) saturate(1.4); }
 .fun-img.reward img { max-height: min(60vh, 480px); transform: rotate(-1deg); }
 .play-hint { font-family: var(--display); font-size: clamp(26px, 8vw, 40px); letter-spacing: .04em; text-align: center; color: #fff; background: var(--red, #e63946); border: 4px solid #fff; border-radius: 18px; padding: 8px 12px; margin: 4px 0 10px; box-shadow: 0 6px 0 var(--navy); animation: playhint 1s ease-in-out infinite; }
 @keyframes playhint { 0%,100% { transform: scale(1) rotate(-1.5deg); } 50% { transform: scale(1.06) rotate(1.5deg); } }
+.who.test, .chip.test { border-style: dashed !important; background: #fff8e1 !important; }

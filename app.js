@@ -278,7 +278,12 @@
     }).sort((a, b) => b.score - a.score || b.fire - a.fire || a.skull - b.skull || a.d.id - b.d.id);
   }
   const totalVotes = () => S.rows.reduce((s, r) => s + nVotes(r), 0);
-  const meRow = () => S.rows.find(r => r.prenom === S.me) || null;
+  // 🧪 Profil "Test" : pour essayer le site sans rien écrire dans la base (réponses gardées en mémoire, effacées au rechargement)
+  const TEST = "Test";
+  const isTest = () => S.me === TEST;
+  S.testRow = { prenom: TEST };
+  const meRow = () => (isTest() ? S.testRow : S.rows.find(r => r.prenom === S.me) || null);
+  const setMeLocal = row => { if (isTest()) S.testRow = Object.assign({}, row, { prenom: TEST }); else upsertLocal(row); };
   const dureeLabel = n => DUREES.find(x => n <= x.max).t;
 
   // ------------------------------------------------------------- données
@@ -296,6 +301,7 @@
   }
   async function save(patch) {
     if (!S.me) return false;
+    if (isTest()) { S.testRow = Object.assign({}, S.testRow, patch, { prenom: TEST }); return true; }
     const { data, error } = await sb.from("participants").update(patch).eq("prenom", S.me).select();
     if (error) { toast("Oups, pas enregistré : " + (error.message || "erreur"), true); return false; }
     if (!data || !data.length) { toast("Enregistrement refusé par la base", true); return false; }
@@ -482,6 +488,7 @@
 
   function startAs(name) {
     S.me = name; store.set("qg_me", name);
+    if (name === TEST) { S.testRow = { prenom: TEST }; toast("🧪 Mode test : rien n'est enregistré, fais-toi plaisir !"); }
     const r = meRow() || {};
     S.draft = {
       mois_ordre: ordre(r), mois_impossibles: impossibles(r), semaines: semaines(r),
@@ -528,7 +535,8 @@
     return el("div", { class: "screen pop" },
       funBlock("qui"), Q("👋", "Salut ! T'es qui ?", "Clique sur ton prénom. Pas de triche, on voit tout 👀"),
       el("div", { class: "who-grid" }, S.rows.map(r => el("button", { class: "who", onclick: () => startAs(r.prenom) },
-        shame(r).face + " " + r.prenom, el("small", { text: Math.round(progress(r) * 100) + " % rempli" })))));
+        shame(r).face + " " + r.prenom, el("small", { text: Math.round(progress(r) * 100) + " % rempli" }))),
+        el("button", { class: "who test", onclick: () => startAs(TEST) }, "🧪 Test", el("small", { text: "pour essayer, rien n'est enregistré" }))));
   }
 
   function screenMois() {
@@ -797,23 +805,23 @@
     }).sort((a, b) => b.score - a.score || b.fire.length - a.fire.length || a.ban.length - b.ban.length);
   }
   function programmeView() {
-    const me = S.me && S.rows.find(r => r.prenom === S.me);
+    const me = S.me && meRow();
     const head = [el("h2", { class: "section-title", text: "🎯 Le programme" }),
       el("p", { class: "muted", text: "On y fait quoi, là-bas ? Chacun donne son niveau d'envie, le QG fait la moyenne et te dit quelles destinations collent au programme." })];
     if (!me) return el("div", null, head, el("div", { class: "card center" },
       el("div", { class: "big-emoji", text: "🕵️" }),
       el("h3", { text: "T'es qui, toi ?" }),
-      el("div", { class: "chips big" }, S.rows.map(r => el("button", { class: "chip", type: "button", text: r.prenom, onclick: () => { S.me = r.prenom; store.set("qg_me", r.prenom); SFX.pop(); render(); } })))));
+      el("div", { class: "chips big" }, S.rows.map(r => r.prenom).concat([TEST]).map(n => el("button", { class: "chip" + (n === TEST ? " test" : ""), type: "button", text: n === TEST ? "🧪 Test" : n, onclick: () => { S.me = n; store.set("qg_me", n); if (n === TEST) { S.testRow = { prenom: TEST }; toast("🧪 Mode test : rien n'est enregistré"); } SFX.pop(); render(); } })))));
     const mine = enviesOf(me), done = nEnvies(me);
     const set = async (id, v) => {
       const next = Object.assign({}, enviesOf(meRow())); if (next[id] === v) delete next[id]; else next[id] = v;
       SFX[v >= 3 ? "ding" : v < 0 ? "sad" : "pop"]();
-      upsertLocal(Object.assign({}, meRow(), { envies: next })); render();
+      setMeLocal(Object.assign({}, meRow(), { envies: next })); render();
       if (v >= 3 && next[id] === v && Math.random() < .35) confetti(["🔥", "🎉", "✨"]);
       const ok = await save({ envies: next }); if (!ok) load();
     };
     const mineCard = el("div", { class: "card" },
-      el("div", { class: "prog-me" }, el("b", { text: `Tes envies, ${S.me}` }), el("span", { class: "small muted", text: ` · ${done}/${ENVIES.length} notées` }),
+      el("div", { class: "prog-me" }, el("b", { text: isTest() ? "🧪 Mode test : rien n'est enregistré" : `Tes envies, ${S.me}` }), el("span", { class: "small muted", text: ` · ${done}/${ENVIES.length} notées` }),
         el("button", { class: "linkish", type: "button", text: "pas toi ?", onclick: () => { S.me = null; store.set("qg_me", null); render(); } })),
       el("div", { class: "envies" }, ENVIES.map(x => {
         const cur = mine[x.id];
