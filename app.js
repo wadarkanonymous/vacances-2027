@@ -87,25 +87,42 @@
   // --------------------------------------------- images fun (dossier gifs/)
   const FUN = (Array.isArray(window.QG_FUN) ? window.QG_FUN : []).filter(f => f && typeof f.image === "string" && typeof f.ecran === "string" && (/^gifs\//.test(f.image) || /^https:\/\//.test(f.image)));
   const funFor = k => FUN.filter(f => f.ecran === k);
+  const isVideo = s => /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(s);
+  // Vidéo en lecture auto : on tente AVEC le son (ça marche juste après un clic), sinon en muet + bouton 🔊
+  function media(src, alt, onerr, big) {
+    if (!isVideo(src)) return el("img", { src, alt: alt || "", loading: big ? null : "lazy", onerror: onerr });
+    const v = el("video", { src, playsinline: true, loop: true, preload: "auto", class: big ? "big" : null, onerror: onerr });
+    v.muted = true; v.autoplay = true;
+    const btn = el("button", { class: "unmute", type: "button", text: "🔊 Son", onclick: e => { e.stopPropagation(); v.muted = !v.muted; v.play().catch(() => {}); btn.textContent = v.muted ? "🔊 Son" : "🔇 Couper"; } });
+    const wrap = el("div", { class: "vid-wrap" + (big ? " big" : "") }, v, btn);
+    const start = () => { v.muted = store.get("qg_mute") === "1"; const p = v.play(); if (p) p.then(() => { btn.textContent = v.muted ? "🔊 Son" : "🔇 Couper"; }).catch(() => { v.muted = true; btn.textContent = "🔊 Son"; v.play().catch(() => {}); }); };
+    v.addEventListener("loadeddata", start, { once: true });
+    // stoppe la vidéo quand elle sort de la page
+    new MutationObserver((_, o) => { if (!wrap.isConnected) { v.pause(); o.disconnect(); } }).observe(document.body, { childList: true, subtree: true });
+    return wrap;
+  }
   function funBlock(k, randomPool) {
     let list = funFor(k);
     if (!list.length && randomPool && Math.random() < 1 / 3) { const h = funFor("hasard"); if (h.length) list = [pick(h)]; }
     if (!list.length) return null;
     return el("div", { class: "fun-imgs" }, list.map(f => el("figure", { class: "fun-img pop" },
-      el("img", { src: f.image, alt: f.texte || "", loading: "lazy", onerror: e => { e.target.closest("figure").remove(); } }),
+      media(f.image, f.texte, e => { e.target.closest("figure")?.remove(); }),
       f.texte ? el("figcaption", { text: f.texte }) : null)));
   }
   function funPop(k) {
     const l = funFor(k); if (!l.length) return;
     const f = pick(l);
-    const p = el("div", { class: "fun-pop", onclick: () => p.remove() }, el("figure", { class: "fun-img pop" },
-      el("img", { src: f.image, alt: f.texte || "", onerror: () => p.remove() }), f.texte ? el("figcaption", { text: f.texte }) : null));
-    document.body.append(p); setTimeout(() => p.remove(), 3200);
+    const vid = isVideo(f.image);
+    const p = el("div", { class: "fun-pop" + (vid ? " has-vid" : ""), onclick: e => { if (!e.target.closest(".unmute")) p.remove(); } }, el("figure", { class: "fun-img pop" },
+      media(f.image, f.texte, () => p.remove(), true), f.texte ? el("figcaption", { text: f.texte }) : null, vid ? el("div", { class: "small", text: "(touche pour fermer)" }) : null));
+    document.body.append(p); setTimeout(() => p.remove(), vid ? 12000 : 3200);
   }
 
   // ------------------------------------------- posts X au hasard (fun.js)
   const TWEETS = (Array.isArray(window.QG_TWEETS) ? window.QG_TWEETS : [])
-    .map(u => { const m = /^https:\/\/(?:x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/(\d{5,25})/.exec(String(u || "").trim()); return m ? { url: m[0], id: m[1] } : null; }).filter(Boolean);
+    .map(u => { u = String(u || "").trim();
+      if (/^gifs\//.test(u) && isVideo(u)) return { video: u };
+      const m = /^https:\/\/(?:x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/(\d{5,25})/.exec(u); return m ? { url: m[0], id: m[1] } : null; }).filter(Boolean);
   const TWEET_CHANCE = typeof window.QG_TWEET_CHANCE === "number" ? window.QG_TWEET_CHANCE : 1;
   let twttrPromise = null, lastTweet = null;
   function loadTwttr() {
@@ -123,15 +140,18 @@
     if (!TWEETS.length || Math.random() >= TWEET_CHANCE) return Promise.resolve();
     let t = pick(TWEETS); if (TWEETS.length > 1) while (t === lastTweet) t = pick(TWEETS); lastTweet = t;
     return new Promise(res => {
-      const box = el("div", { class: "tweet-box" }, el("div", { class: "small muted", text: "🐦 Chargement du post…" }));
+      const box = el("div", { class: "tweet-box" }, t.video ? media(t.video, "", () => box.replaceChildren(el("p", { class: "center muted", text: "😵 Vidéo introuvable" })), true) : el("div", { class: "small muted", text: "🐦 Chargement du post…" }));
       const close = () => { ov.remove(); res(); };
       const ov = el("div", { class: "overlay", onclick: e => { if (e.target === ov) close(); } },
         el("div", { class: "modal tweet-modal pop" },
           el("h2", { class: "q-title", text: pick(["📨 Réponse envoyée ! Petite pause culturelle :", "✅ Enregistré. Récompense :", "🎁 Bravo, t'as gagné un post :", "📡 Transmission reçue. Le QG te dit :"]) }),
           box,
-          el("p", { class: "center small" }, el("a", { href: t.url, target: "_blank", rel: "noopener", text: "Ouvrir sur X ↗" })),
+          t.url ? el("p", { class: "center small" }, el("a", { href: t.url, target: "_blank", rel: "noopener", text: "Ouvrir sur X ↗" })) : null,
           el("div", { class: "actions" }, el("button", { class: "btn", onclick: close, text: "Continuer →" }))));
       document.body.append(ov);
+      const esc = e => { if (e.key === "Escape" && ov.isConnected) { document.removeEventListener("keydown", esc); close(); } };
+      document.addEventListener("keydown", esc);
+      if (t.video) return;
       loadTwttr().then(tw => {
         const fallback = () => box.replaceChildren(el("p", { class: "center" }, el("a", { href: t.url, target: "_blank", rel: "noopener", class: "btn sea", text: "👀 Voir le post sur X" })));
         if (!tw) return fallback();
@@ -139,7 +159,7 @@
         let done = false;
         const check = () => { if (done) return; done = true; const fr = holder.querySelector("iframe"); if (!fr || fr.offsetHeight < 60) fallback(); };
         setTimeout(check, 8000);
-        tw.widgets.createTweet(t.id, holder, { lang: "fr", dnt: true, align: "center", conversation: "none" })
+        tw.widgets.createTweet(t.id, holder, { lang: "fr", dnt: true, align: "center", conversation: "none", width: 550 })
           .then(node => { if (!node) { done = true; fallback(); } else setTimeout(check, 2500); }).catch(() => { done = true; fallback(); });
       });
     });
@@ -463,6 +483,7 @@
   function go(i) {
     S.i = Math.max(0, Math.min(SCREENS.length - 1, i));
     if (S.i === 0) S.draft = null;
+    if (S.i > 0 && TWEETS.some(t => t.id)) loadTwttr(); // précharge le lecteur X pour que les posts s'affichent plus vite
     app.replaceChildren(wizard());
     window.scrollTo(0, 0);
   }

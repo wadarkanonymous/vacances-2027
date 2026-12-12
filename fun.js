@@ -11,6 +11,8 @@
 //   Au hasard pendant les votes : "hasard" (1 chance sur 3 qu'une de ces images s'affiche sur un écran de vote)
 //
 // "image" = "gifs/nom-du-fichier.gif" (ou .png, .jpg, .webp, .svg) — respecte bien les majuscules !
+//           Les VIDÉOS marchent aussi : .mp4 ou .webm → lecture automatique en boucle (bouton 🔊 pour le son).
+//           Garde-les courtes et légères (idéalement < 10 Mo, GitHub refuse au-delà de 25 Mo via le site).
 // "texte" = petite légende sous l'image (facultatif)
 //
 // ⚠️ Mets uniquement des images que tu as le droit d'utiliser (les tiennes, ou de sites prévus pour ça comme GIPHY/Tenor).
@@ -30,6 +32,8 @@ window.QG_FUN = [
 // 🐦 TWEETS AFFICHÉS QUAND ON VALIDE UNE ÉTAPE DU QUESTIONNAIRE
 // Colle ici les liens des posts X (copie le lien du post : https://x.com/pseudo/status/123…).
 // À chaque fois qu'un pote valide une étape (bouton "Suivant", fin du questionnaire), un post est tiré au hasard.
+// Tu peux aussi mettre tes propres vidéos du dossier gifs : "gifs/ma-video.mp4" → elle se lance toute seule, en grand, avec le son.
+// (Les vidéos DANS les posts X sont gérées par le lecteur de X : il ne permet pas de forcer la lecture auto.)
 window.QG_TWEETS = [
   "https://x.com/gnomoambulantxt/status/2131229734457450805",
   "https://x.com/Tashster/status/2131483008800596019",
