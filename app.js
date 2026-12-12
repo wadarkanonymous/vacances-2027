@@ -138,13 +138,14 @@
   }
   // Récompense après validation : au hasard entre un post X et une image du dossier gifs (pile ou face)
   const PICS = (() => { const seen = new Set(); return FUN.filter(f => !seen.has(f.image) && seen.add(f.image)).map(f => ({ pic: f.image, texte: f.texte })); })();
-  let lastPic = null;
+  const SEEN = new Set();
   function showTweet() {
     if ((!TWEETS.length && !PICS.length) || Math.random() >= TWEET_CHANCE) return Promise.resolve();
-    const usePic = PICS.length && (!TWEETS.length || Math.random() < 0.5);
-    let t;
-    if (usePic) { t = pick(PICS); if (PICS.length > 1) while (t === lastPic) t = pick(PICS); lastPic = t; }
-    else { t = pick(TWEETS); if (TWEETS.length > 1) while (t === lastTweet) t = pick(TWEETS); lastTweet = t; }
+    // Pas de doublon pendant un questionnaire : ce qui est déjà sorti est mis de côté (remis à zéro au début du questionnaire)
+    let pics = PICS.filter(x => !SEEN.has(x)), tws = TWEETS.filter(x => !SEEN.has(x));
+    if (!pics.length && !tws.length) { SEEN.clear(); pics = PICS.slice(); tws = TWEETS.slice(); }
+    const usePic = pics.length && (!tws.length || Math.random() < 0.5);
+    const t = pick(usePic ? pics : tws); SEEN.add(t);
     return new Promise(res => {
       const lost = () => box.replaceChildren(el("p", { class: "center muted", text: "😵 Image introuvable" }));
       const box = el("div", { class: "tweet-box" }, t.pic ? el("figure", { class: "fun-img reward" }, media(t.pic, t.texte, lost, true), t.texte ? el("figcaption", { text: t.texte }) : null)
@@ -488,6 +489,7 @@
 
   function startAs(name) {
     S.me = name; store.set("qg_me", name);
+    SEEN.clear();
     if (name === TEST) { S.testRow = { prenom: TEST }; toast("🧪 Mode test : rien n'est enregistré, fais-toi plaisir !"); }
     const r = meRow() || {};
     S.draft = {
