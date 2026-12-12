@@ -314,6 +314,7 @@
       case "repondre": return wizard();
       case "destinations": return destinationsView();
       case "podium": return podiumView();
+      case "programme": return programmeView();
       default: return qgView();
     }
   }
@@ -703,6 +704,7 @@
       el("p", { class: "center muted", text: p >= 1 ? `${role ? role.e + " " + role.t + " · " : ""}Tu sors officiellement du mur de la honte. Va relancer les autres maintenant.` : `Ton titre actuel : ${s.title}.` })),
       el("div", { class: "actions" },
         el("button", { class: "btn ghost", onclick: () => go(1), text: "✏️ Modifier" }),
+        el("button", { class: "btn", onclick: () => { S.draft = null; S.i = 0; setView("programme"); }, text: "🎯 Le programme" }),
         el("button", { class: "btn", onclick: () => { S.draft = null; S.i = 0; setView("podium"); }, text: "🏆 Podium" }),
         el("button", { class: "btn navy", onclick: () => { S.draft = null; S.i = 0; setView("qg"); }, text: "🚨 Mur de la honte" }))];
   }
@@ -770,6 +772,72 @@
       })));
   }
 
+  // ======================================================================
+  // 🎯 LE PROGRAMME : ce qu'on fait là-bas
+  // ======================================================================
+  const ENVIES = Array.isArray(QG.ENVIES) ? QG.ENVIES : [];
+  const NIV = Array.isArray(QG.ENVIE_NIV) ? QG.ENVIE_NIV : [];
+  const enviesOf = r => (r && r.envies && typeof r.envies === "object" && !Array.isArray(r.envies)) ? r.envies : {};
+  const nEnvies = r => ENVIES.filter(x => Number.isFinite(enviesOf(r)[x.id])).length;
+  function envieStats() {
+    return ENVIES.map(x => {
+      const st = { x, score: 0, n: 0, fire: [], ban: [] };
+      S.rows.forEach(r => { const v = enviesOf(r)[x.id]; if (!Number.isFinite(v)) return;
+        st.score += v; st.n++; if (v >= 3) st.fire.push(r.prenom); if (v < 0) st.ban.push(r.prenom); });
+      return st;
+    }).sort((a, b) => b.score - a.score || b.fire.length - a.fire.length || a.ban.length - b.ban.length);
+  }
+  function programmeView() {
+    const me = S.me && S.rows.find(r => r.prenom === S.me);
+    const head = [el("h2", { class: "section-title", text: "🎯 Le programme" }),
+      el("p", { class: "muted", text: "On y fait quoi, là-bas ? Chacun donne son niveau d'envie, le QG fait la moyenne et te dit quelles destinations collent au programme." })];
+    if (!me) return el("div", null, head, el("div", { class: "card center" },
+      el("div", { class: "big-emoji", text: "🕵️" }),
+      el("h3", { text: "T'es qui, toi ?" }),
+      el("div", { class: "chips big" }, S.rows.map(r => el("button", { class: "chip", type: "button", text: r.prenom, onclick: () => { S.me = r.prenom; store.set("qg_me", r.prenom); SFX.pop(); render(); } })))));
+    const mine = enviesOf(me), done = nEnvies(me);
+    const set = async (id, v) => {
+      const next = Object.assign({}, enviesOf(meRow())); if (next[id] === v) delete next[id]; else next[id] = v;
+      SFX[v >= 3 ? "ding" : v < 0 ? "sad" : "pop"]();
+      upsertLocal(Object.assign({}, meRow(), { envies: next })); render();
+      if (v >= 3 && next[id] === v && Math.random() < .35) confetti(["🔥", "🎉", "✨"]);
+      const ok = await save({ envies: next }); if (!ok) load();
+    };
+    const mineCard = el("div", { class: "card" },
+      el("div", { class: "prog-me" }, el("b", { text: `Tes envies, ${S.me}` }), el("span", { class: "small muted", text: ` · ${done}/${ENVIES.length} notées` }),
+        el("button", { class: "linkish", type: "button", text: "pas toi ?", onclick: () => { S.me = null; store.set("qg_me", null); render(); } })),
+      el("div", { class: "envies" }, ENVIES.map(x => {
+        const cur = mine[x.id];
+        return el("div", { class: "envie" + (Number.isFinite(cur) ? " set" : "") },
+          el("div", { class: "envie-h" }, el("span", { class: "envie-e", text: x.e }), el("div", null, el("b", { text: x.t }), el("div", { class: "small muted", text: x.q }))),
+          el("div", { class: "niv" }, NIV.map(n => el("button", { type: "button", class: "niv-b" + (cur === n.v ? " on" : "") + (n.v < 0 ? " ban" : n.v >= 3 ? " fire" : ""), title: n.t, onclick: () => set(x.id, n.v) },
+            el("span", { text: n.e }), el("small", { text: n.t })))));
+      })));
+    const answered = S.rows.filter(r => nEnvies(r) > 0);
+    let group;
+    if (!answered.length) group = el("div", { class: "card center muted", text: "Personne n'a encore donné ses envies. Montre l'exemple 👆" });
+    else {
+      const st = envieStats(), max = Math.max(1, ...st.map(s => Math.abs(s.score)));
+      const top = st.filter(s => s.score > 0).slice(0, 3);
+      const destScore = DEST.map(dd => ({ d: dd, s: st.reduce((acc, s) => acc + (s.x.dest.includes(dd.id) ? Math.max(0, s.score) : 0), 0) }))
+        .sort((a, b) => b.s - a.s).filter(z => z.s > 0).slice(0, 3);
+      const missing = S.rows.filter(r => !nEnvies(r)).map(r => r.prenom);
+      group = el("div", null,
+        top.length ? el("div", { class: "card verdict" }, el("div", { class: "small muted", text: "Le programme de la bande" }),
+          el("div", { class: "verdict-big", text: top.map(s => s.x.e + " " + s.x.t).join("  ·  ") }),
+          destScore.length ? el("div", { class: "small", text: "📍 Destinations qui collent : " + destScore.map(z => z.d.emoji + " " + z.d.name).join(", ") }) : null) : null,
+        el("ol", { class: "rank-list" }, st.map((s, i) => el("li", null,
+          el("div", { class: "med", text: s.x.e }),
+          el("div", null, el("b", { text: s.x.t }),
+            el("div", { class: "bar envie-bar" + (s.score < 0 ? " neg" : "") }, el("i", { style: `width:${Math.round(Math.abs(s.score) / max * 100)}%` })),
+            el("div", { class: "small muted", text: (s.fire.length ? "🔥 " + s.fire.join(", ") : "") + (s.fire.length && s.ban.length ? " · " : "") + (s.ban.length ? "🚫 " + s.ban.join(", ") : "") + (!s.fire.length && !s.ban.length ? (s.n ? s.n + " avis tièdes" : "pas encore d'avis") : "") })),
+          el("div", { class: "sc", text: s.score }, el("small", { text: "pts" }))))),
+        missing.length ? el("p", { class: "small muted center", text: "👻 Pas encore donné leurs envies : " + missing.join(", ") }) : null);
+    }
+    return el("div", null, head, mineCard, el("h2", { class: "section-title", text: "👥 Ce que veut la bande" }),
+      el("p", { class: "small muted", text: "🔥 = 3 pts · 👍 = 1 pt · 😐 = 0 · 🚫 = −2" }), group);
+  }
+
   function setupView(reason) {
     return el("div", { class: "card setup" },
       el("div", { class: "big-emoji", text: "🛠️" }),
@@ -783,7 +851,7 @@
     setView(b.dataset.view);
   }));
   const hashView = (location.hash || "").slice(1);
-  if (["qg", "repondre", "destinations", "podium"].includes(hashView)) S.view = hashView;
+  if (["qg", "repondre", "destinations", "podium", "programme"].includes(hashView)) S.view = hashView;
   document.body.classList.toggle("compact", S.view === "repondre");
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === S.view));
   S.me = store.get("qg_me");

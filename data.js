@@ -92,6 +92,29 @@ window.QG = {
     "Attention : ce veto sera raconté au mariage de quelqu'un."
   ],
 
+  // 🎯 Onglet "Le programme" : ce qu'on fait là-bas. dest = destinations (id) où cette envie colle bien.
+  ENVIES: [
+    { id: "tourisme", e: "🏛️", t: "Tourisme & visites", q: "Monuments, vieilles pierres, guide qui parle trop vite.", dest: [6, 17, 11, 4, 2, 10, 18, 14] },
+    { id: "fete", e: "🎉", t: "Faire la fête", q: "Dormir, c'est pour les morts. On dormira en septembre.", dest: [2, 14, 18, 8, 10, 13, 15] },
+    { id: "plage", e: "🏖️", t: "Plage & bronzette", q: "Objectif : rentrer couleur homard.", dest: [1, 2, 5, 7, 8, 14, 15, 13, 17] },
+    { id: "chill", e: "😴", t: "Chill total", q: "Hamac, sieste, et ne rien prévoir du tout.", dest: [5, 7, 1, 13, 15, 16] },
+    { id: "sport", e: "🏄", t: "Sport & aventure", q: "Surf, rando, plongée… et au moins une entorse.", dest: [3, 16, 15, 12, 11, 9, 7, 8] },
+    { id: "bouffe", e: "🍝", t: "Bouffe & spécialités", q: "On vient pour manger, le reste c'est du bonus.", dest: [6, 17, 4, 18, 8, 10, 2] },
+    { id: "culture", e: "🎨", t: "Culture & musées", q: "Faire semblant de comprendre l'art contemporain.", dest: [6, 17, 11, 18, 4, 10] },
+    { id: "roadtrip", e: "🚐", t: "Road trip", q: "8 h de route, 3 playlists, 1 seul qui conduit.", dest: [3, 12, 9, 16, 13, 10] },
+    { id: "nature", e: "🌿", t: "Nature & paysages", q: "Cascades, volcans, et 400 photos du même coucher de soleil.", dest: [3, 9, 11, 12, 15, 7, 14] },
+    { id: "apero", e: "🍻", t: "Bars & apéro", q: "Le spritz de 18 h est non négociable.", dest: [18, 13, 16, 2, 17, 14] },
+    { id: "parcs", e: "🎢", t: "Activités fun", q: "Parc aquatique, karting, quad : retour en enfance.", dest: [13, 18, 6, 12, 8, 16] },
+    { id: "shopping", e: "🛍️", t: "Shopping & marchés", q: "Revenir avec 12 aimants de frigo et un tapis inutile.", dest: [6, 4, 8, 18, 10] },
+    { id: "insta", e: "📸", t: "Spots Insta", q: "Si c'est pas posté, c'est pas arrivé.", dest: [7, 2, 1, 14, 3, 6] }
+  ],
+  ENVIE_NIV: [
+    { v: 3, e: "🔥", t: "À fond" },
+    { v: 1, e: "👍", t: "Chaud" },
+    { v: 0, e: "😐", t: "Bof" },
+    { v: -2, e: "🚫", t: "Plutôt crever" }
+  ],
+
   DEST: [
     { id: 1, name: "Albanie", sub: "Riviera (Ksamil, Dhërmi)", zone: "🌍 Europe – Balkans", emoji: "🏖️",
       langs: "Albanais (shqip) · grec (minorité du sud)", meteo: "☀️ 30-35°C, mer à ~25°C",
