@@ -35,6 +35,7 @@ window.QG_FUN = [
 ];
 
 // 🐦 TWEETS AFFICHÉS QUAND ON VALIDE UNE ÉTAPE DU QUESTIONNAIRE
+// À chaque validation, c'est pile ou face : soit un de ces posts, soit une des images de QG_FUN ci-dessus (en grand).
 // Colle ici les liens des posts X (copie le lien du post : https://x.com/pseudo/status/123…).
 // À chaque fois qu'un pote valide une étape (bouton "Suivant", fin du questionnaire), un post est tiré au hasard.
 // Tu peux aussi mettre tes propres vidéos du dossier gifs : "gifs/ma-video.mp4" → elle se lance toute seule, en grand, avec le son.
@@ -46,5 +47,5 @@ window.QG_TWEETS = [
   "https://x.com/krinkleus/status/2131455719790821405",
   "https://x.com/quintuplepote/status/2112607612357460268",
 ];
-// Probabilité d'afficher un post à chaque validation (1 = toujours, 0.5 = une fois sur deux, 0 = jamais)
+// Probabilité d'afficher un post OU une image à chaque validation (1 = toujours, 0.5 = une fois sur deux, 0 = jamais)
 window.QG_TWEET_CHANCE = 1;

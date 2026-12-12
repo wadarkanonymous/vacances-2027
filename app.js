@@ -136,11 +136,19 @@
     });
     return twttrPromise;
   }
+  // Récompense après validation : au hasard entre un post X et une image du dossier gifs (pile ou face)
+  const PICS = (() => { const seen = new Set(); return FUN.filter(f => !seen.has(f.image) && seen.add(f.image)).map(f => ({ pic: f.image, texte: f.texte })); })();
+  let lastPic = null;
   function showTweet() {
-    if (!TWEETS.length || Math.random() >= TWEET_CHANCE) return Promise.resolve();
-    let t = pick(TWEETS); if (TWEETS.length > 1) while (t === lastTweet) t = pick(TWEETS); lastTweet = t;
+    if ((!TWEETS.length && !PICS.length) || Math.random() >= TWEET_CHANCE) return Promise.resolve();
+    const usePic = PICS.length && (!TWEETS.length || Math.random() < 0.5);
+    let t;
+    if (usePic) { t = pick(PICS); if (PICS.length > 1) while (t === lastPic) t = pick(PICS); lastPic = t; }
+    else { t = pick(TWEETS); if (TWEETS.length > 1) while (t === lastTweet) t = pick(TWEETS); lastTweet = t; }
     return new Promise(res => {
-      const box = el("div", { class: "tweet-box" }, t.video ? media(t.video, "", () => box.replaceChildren(el("p", { class: "center muted", text: "😵 Vidéo introuvable" })), true) : el("div", { class: "small muted", text: "🐦 Chargement du post…" }));
+      const lost = () => box.replaceChildren(el("p", { class: "center muted", text: "😵 Image introuvable" }));
+      const box = el("div", { class: "tweet-box" }, t.pic ? el("figure", { class: "fun-img reward" }, media(t.pic, t.texte, lost, true), t.texte ? el("figcaption", { text: t.texte }) : null)
+        : t.video ? media(t.video, "", () => box.replaceChildren(el("p", { class: "center muted", text: "😵 Vidéo introuvable" })), true) : el("div", { class: "small muted", text: "🐦 Chargement du post…" }));
       const close = () => { ov.remove(); res(); };
       const ov = el("div", { class: "overlay", onclick: e => { if (e.target === ov) close(); } },
         el("div", { class: "modal tweet-modal pop" },
@@ -151,7 +159,7 @@
       document.body.append(ov);
       const esc = e => { if (e.key === "Escape" && ov.isConnected) { document.removeEventListener("keydown", esc); close(); } };
       document.addEventListener("keydown", esc);
-      if (t.video) return;
+      if (t.video || t.pic) return;
       loadTwttr().then(tw => {
         const fallback = () => box.replaceChildren(el("p", { class: "center" }, el("a", { href: t.url, target: "_blank", rel: "noopener", class: "btn sea", text: "👀 Voir le post sur X" })));
         if (!tw) return fallback();
