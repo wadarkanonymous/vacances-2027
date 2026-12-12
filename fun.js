@@ -60,6 +60,7 @@ window.QG_TWEETS = [
   "https://x.com/aislop_/status/2131437340384272782",
   "https://x.com/mymemeboxx/status/2131369078694846822",
   "https://x.com/rockrooks_mf/status/2131315621426282585",
+  "https://x.com/Immortel00/status/2127165921135579606",
 ];
 // Probabilité d'afficher un post OU une image à chaque validation (1 = toujours, 0.5 = une fois sur deux, 0 = jamais)
 window.QG_TWEET_CHANCE = 1;
