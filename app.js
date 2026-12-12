@@ -728,7 +728,7 @@
   }
   function destinationsView() {
     return el("div", null,
-      el("h2", { class: "section-title", text: "🌍 Les 12 destinations" }),
+      el("h2", { class: "section-title", text: "🌍 Les " + ND + " destinations" }),
       el("p", { class: "muted", text: `Coût calculé pour ${tripDays()} jours (la durée moyenne voulue par la bande).` }),
       DEST.map(d => {
         const votes = S.rows.filter(r => votesOf(r)[d.id] !== undefined);
