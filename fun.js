@@ -4,7 +4,7 @@
 //
 // "ecran" = où l'image apparaît :
 //   Écrans du questionnaire : "qui", "mois", "impossibles", "semaines", "duree", "role", "mot", "budget",
-//                             "vote1" à "vote18" (vote1 = Albanie … vote12 = Australie, vote13 = Camping dans le Sud, vote14 = Croatie, vote15 = Canaries, vote16 = Océan en France, vote17 = Italie, vote18 = Espagne), "fin"
+//                             "vote1" Albanie, "vote2" Grèce, "vote3" Islande, "vote4" Maroc, "vote13" Camping dans le Sud, "vote14" Croatie, "vote15" Canaries, "vote16" Océan en France, "vote17" Italie, "vote18" Espagne, "fin"
 //   Page d'accueil :          "accueil"
 //   Événements (popup 3 s) :  "frappe" (vote 🔥), "veto" (confirmation du veto 💀), "tomate", "milli" (palier riche),
 //                             "benoit" (palier 200 €), "reset"

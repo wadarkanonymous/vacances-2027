@@ -331,6 +331,7 @@
       case "destinations": return destinationsView();
       case "podium": return podiumView();
       case "programme": return programmeView();
+      case "verdict": return verdictView();
       default: return qgView();
     }
   }
@@ -363,7 +364,7 @@
       el("h2", { text: missing.length ? `🚨 Il manque encore ${missing.length} boulet${missing.length > 1 ? "s" : ""} sur ${S.rows.length}` : "🎉 Tout le monde a répondu. Miracle !" }),
       missing.length && worst ? el("div", { class: "boulet", text: `👑 Boulet suprême : ${worst.prenom} ${shame(worst).face} → paye la 1re tournée` }) : null,
       el("div", { class: "row", style: "justify-content:center;margin-top:6px" },
-        el("button", { class: "btn navy", onclick: () => setView("repondre"), text: "📝 Je réponds" }),
+        missing.length ? el("button", { class: "btn navy", onclick: () => setView("repondre"), text: "📝 Je réponds" }) : el("button", { class: "btn navy", onclick: () => setView("verdict"), text: "🏁 Voir le verdict" }),
         el("a", { class: "btn wa", href: "https://wa.me/?text=" + encodeURIComponent(msg), target: "_blank", rel: "noopener", text: missing.length ? "📢 Relancer les boulets" : "📢 Prévenir le groupe" })));
 
     const wall = el("div", { class: "shame-grid" }, S.rows.slice().sort((a, b) => progress(a) - progress(b)).map(r => {
@@ -516,7 +517,7 @@
       el("div", { class: "flight-track" }, el("i", { style: `width:${pct}%` }), el("span", { class: "plane", style: `left:${pct}%`, text: "✈️" })));
     const screens = { mois: screenMois, impossibles: screenImpossibles, semaines: screenSemaines, duree: screenDuree, role: screenRole, mot: screenMot, budget: screenBudget, fin: screenFin };
     const body = id.startsWith("vote") ? screenVote(Number(id.slice(4))) : screens[id]();
-    const fun = id.startsWith("vote") ? funBlock("vote" + (Number(id.slice(4)) + 1), true) : funBlock(id);
+    const fun = id.startsWith("vote") ? funBlock("vote" + DEST[Number(id.slice(4))].id, true) : funBlock(id);
     return el("div", { class: "wizard" }, head, el("div", { class: "screen pop" }, fun, body));
   }
   function nav(onNext, opts) {
@@ -725,6 +726,7 @@
         el("button", { class: "btn ghost", onclick: () => go(1), text: "✏️ Modifier" }),
         el("button", { class: "btn", onclick: () => { S.draft = null; S.i = 0; setView("programme"); }, text: "🎯 Le programme" }),
         el("button", { class: "btn", onclick: () => { S.draft = null; S.i = 0; setView("podium"); }, text: "🏆 Podium" }),
+        el("button", { class: "btn", onclick: () => { S.draft = null; S.i = 0; setView("verdict"); }, text: "🏁 Verdict" }),
         el("button", { class: "btn navy", onclick: () => { S.draft = null; S.i = 0; setView("qg"); }, text: "🚨 Mur de la honte" }))];
   }
 
@@ -789,6 +791,78 @@
             el("span", { class: "tag " + bc.cls, text: bc.label })),
           el("div", { class: "sc", text: x.score }, el("small", { text: "pts" })));
       })));
+  }
+
+  // ======================================================================
+  // 🏁 LE VERDICT FINAL : quand, combien de temps, où, quoi faire, qui fait quoi
+  // ======================================================================
+  function verdictView() {
+    if (!S.rows.length) return el("div", { class: "card center" }, el("p", { class: "muted", text: "Personne dans la bande pour l'instant. 🦗" }));
+    const n = S.rows.length, done = S.rows.filter(r => progress(r) >= 1), missing = S.rows.filter(r => progress(r) < 1);
+    const final = !missing.length;
+    const w = winnerMonth(), bw = bestWeeks(), days = tripDays();
+    const inMonth = w.state === "ok" ? bw.filter(x => x.w.month === w.m) : [];
+    const week = (inMonth[0] && bw[0] && inMonth[0].who.length >= bw[0].who.length) ? inMonth[0] : bw[0];
+    const rk = totalVotes() ? ranking() : [];
+    const top = rk[0] || null, bc = top ? budgetCheck(top.d) : null;
+    // plan B budget : la mieux classée où le plus de monde peut suivre (si mieux que la gagnante)
+    const planB = top && bc.n && bc.ok < bc.n ? rk.reduce((best, x) => (budgetCheck(x.d).ok > budgetCheck(best.d).ok ? x : best), top) : null;
+    const env = envieStats().filter(s => s.n);
+    const topEnv = env.filter(s => s.score > 0).slice(0, 3);
+    const banned = env.filter(s => s.ban.length > s.fire.length).slice(-2).reverse();
+    const roles = S.rows.filter(r => r.role).map(r => ({ r, role: ROLES.find(x => x.t === r.role) })).filter(x => x.role);
+    const fill = r => (r === undefined || r === null ? "🤷 Pas encore décidé" : r);
+
+    const whenTxt = week ? week.w.label : (w.state === "ok" ? w.m : null);
+    const absent = week ? S.rows.filter(r => !week.who.includes(r)) : [];
+    const card = (emoji, titre, main, ...rest) => el("div", { class: "card verdict-card" },
+      el("div", { class: "vc-head" }, el("span", { class: "vc-emoji", text: emoji }), el("h3", { text: titre })),
+      el("div", { class: "vc-main", text: main }), ...rest);
+
+    const head = el("div", { class: "alarm verdict-hero" + (final ? " ok" : "") },
+      el("div", { class: "certif-kicker", text: final ? "Verdict officiel et irrévocable*" : "Verdict provisoire" }),
+      el("h2", { text: final ? "🏁 C'est décidé, bande de boulets !" : `⏳ Il manque encore ${missing.length} boulet${missing.length > 1 ? "s" : ""}` }),
+      el("p", { text: final ? "Le peuple a parlé. Plus de retour en arrière (sauf si quelqu'un pleure)." : `${done.length}/${n} ont tout rempli. Les résultats peuvent encore bouger : ${missing.map(r => r.prenom).join(", ")}, on vous attend.` }));
+
+    const quand = card("📅", "Quand ?", fill(whenTxt),
+      el("div", { class: "small", text: w.state === "ok" ? `Mois gagnant : ${w.m}` : w.state === "none" ? "Aucun mois ne met tout le monde d'accord 😭" : "En attente des dispos…" }),
+      week ? el("div", null, el("span", { class: "tag " + (week.who.length === n ? "green" : "gold"), text: `${week.who.length}/${n} dispo` }),
+        week.w.tags.map(([t, c]) => el("span", { class: "tag " + c, text: t }))) : null,
+      absent.length ? el("p", { class: "small muted", text: `😬 Pas dispo cette semaine-là : ${absent.map(r => r.prenom).join(", ")}` }) : null,
+      bw[1] && week && bw[1] !== week ? el("p", { class: "small muted", text: `Plan B : ${bw[1].w.label} (${bw[1].who.length}/${n})` }) : null);
+
+    const duree = card("⏱️", "Combien de temps ?", `${days} jours`, el("div", { class: "small", text: dureeLabel(days) + " · moyenne des envies de chacun" }));
+
+    const ou = card(top ? top.d.emoji : "🌍", "Où ?", top ? top.d.name : "🤷 Pas encore de vote",
+      top ? el("div", { class: "small", text: `${top.d.sub} · ${top.score} pts · 🔥 ${top.fire} · 💀 ${top.skull}` }) : null,
+      top ? el("div", null, el("span", { class: "tag " + bc.cls, text: bc.label }), el("span", { class: "tag", text: `≈ ${eur(bc.c)} / pers. (${days} j)` })) : null,
+      planB && planB !== top ? (c => el("p", { class: "small", text: `💡 Option moins chère${c.ok === c.n ? " où tout le monde suit" : ` (${c.ok}/${c.n} peuvent suivre)`} : ${planB.d.emoji} ${planB.d.name}, ≈ ${eur(c.c)} / pers.` }))(budgetCheck(planB.d)) : null,
+      rk[1] ? el("p", { class: "small muted", text: `Sur le podium aussi : 🥈 ${rk[1].d.name}${rk[2] ? ` · 🥉 ${rk[2].d.name}` : ""}` }) : null,
+      top ? el("div", { class: "small muted", text: "🎒 " + top.d.acts.slice(0, 3).join(" · ") }) : null);
+
+    const quoi = card("🎯", "On fait quoi là-bas ?", topEnv.length ? topEnv.map(s => s.x.e).join(" ") : "🤷 Personne n'a donné ses envies",
+      topEnv.length ? el("ol", { class: "verdict-list" }, topEnv.map(s => el("li", { text: `${s.x.e} ${s.x.t}${s.fire.length ? ` (🔥 ${s.fire.join(", ")})` : ""}` }))) : el("button", { class: "btn ghost", onclick: () => setView("programme"), text: "🎯 Donner mes envies" }),
+      banned.length ? el("p", { class: "small muted", text: "🚫 Interdit au programme : " + banned.map(s => `${s.x.e} ${s.x.t}`).join(", ") }) : null);
+
+    const qui = card("🧑‍🤝‍🧑", "Qui fait quoi ?", roles.length ? `${roles.length}/${n} postes attribués` : "Personne n'a choisi de rôle",
+      roles.length ? el("ul", { class: "verdict-list" }, roles.map(x => el("li", { text: `${x.role.e} ${x.r.prenom} : ${x.role.t}` }))) : null,
+      S.rows.filter(r => r.mot).length ? el("div", { class: "small muted", text: S.rows.filter(r => r.mot).map(r => `💬 ${r.prenom} : « ${r.mot} »`).join("\n"), style: "white-space:pre-line" }) : null);
+
+    const url = location.href.split("#")[0] + "#verdict";
+    const msg = [final ? "🏁 VERDICT OFFICIEL DES VACANCES 2027 🏁" : "⏳ Verdict provisoire des vacances 2027",
+      whenTxt ? `📅 ${whenTxt}` : null, `⏱️ ${days} jours`,
+      top ? `${top.d.emoji} ${top.d.name} (≈ ${eur(bc.c)}/pers.)` : null,
+      topEnv.length ? `🎯 ${topEnv.map(s => s.x.t).join(", ")}` : null,
+      !final ? `👻 Manque : ${missing.map(r => r.prenom).join(", ")}` : "Plus d'excuse, on réserve 💳",
+      "👉 " + url].filter(Boolean).join("\n");
+    const share = el("div", { class: "row", style: "justify-content:center;margin:8px 0 4px" },
+      el("a", { class: "btn wa", href: "https://wa.me/?text=" + encodeURIComponent(msg), target: "_blank", rel: "noopener", text: "📢 Envoyer le verdict au groupe" }),
+      el("button", { class: "btn ghost", type: "button", onclick: () => { SFX.tada(); confetti(); toast(final ? "🎉 C'est acté !" : "🎉 Fête un peu prématurée, mais ok."); }, text: "🎉 Fêter ça" }));
+
+    if (final && !S.verdictParty) { S.verdictParty = true; setTimeout(() => { confetti(); SFX.tada(); }, 300); }
+    return el("div", null, funBlock("verdict"), head,
+      el("div", { class: "verdict-grid" }, quand, duree, ou, quoi, qui), share,
+      el("p", { class: "small muted center", text: "*Irrévocable jusqu'à ce que quelqu'un change ses réponses. Le verdict se met à jour en direct." }));
   }
 
   // ======================================================================
@@ -870,7 +944,7 @@
     setView(b.dataset.view);
   }));
   const hashView = (location.hash || "").slice(1);
-  if (["qg", "repondre", "destinations", "podium", "programme"].includes(hashView)) S.view = hashView;
+  if (["qg", "repondre", "destinations", "podium", "programme", "verdict"].includes(hashView)) S.view = hashView;
   document.body.classList.toggle("compact", S.view === "repondre");
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === S.view));
   S.me = store.get("qg_me");
