@@ -18,7 +18,10 @@
 // ⚠️ Mets uniquement des images que tu as le droit d'utiliser (les tiennes, ou de sites prévus pour ça comme GIPHY/Tenor).
 
 window.QG_FUN = [
-  { ecran: "mois", image: "gifs/exemple.svg", texte: "Ceci est un exemple. Remplace-moi !" },
+  { ecran: "role",   image: "gifs/mec-lingerie.webp",      texte: "Le rôle que personne n'a choisi" },
+  { ecran: "vote4",  image: "gifs/couscous-patriote.webp", texte: "Spécialité locale, 100 % tradition" },
+  { ecran: "hasard", image: "gifs/bob-carlo.webp" },
+  { ecran: "fin",    image: "gifs/bonhomme-pipi.webp",     texte: "Moi après avoir rempli le questionnaire" },
 
   // Exemples à décommenter (enlève les // au début) :
   // { ecran: "budget", image: "gifs/argent.gif", texte: "Moi devant mon compte en banque" },
