@@ -44,7 +44,6 @@ window.QG_TWEETS = [
   "https://x.com/gnomoambulantxt/status/2131229734457450805",
   "https://x.com/Tashster/status/2131483008800596019",
   "https://x.com/joeshitposts/status/2131483912698290231",
-  "https://x.com/krinkleus/status/2131455719790821405",
   "https://x.com/quintuplepote/status/2112607612357460268",
 ];
 // Probabilité d'afficher un post OU une image à chaque validation (1 = toujours, 0.5 = une fois sur deux, 0 = jamais)
