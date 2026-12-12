@@ -895,6 +895,67 @@
   }));
   document.body.prepend(floaters);
 
+  // 🤡 Blagues surprises (contenu dans blagues.js)
+  (function blagues() {
+    const B = window.QG_BLAGUES || {};
+    const L = k => (Array.isArray(B[k]) ? B[k].filter(x => typeof x === "string" && x) : []);
+    const busy = () => !!document.querySelector(".overlay, .fun-pop");
+    const fill = t => t.replace(/\{nom\}/g, () => { const n = S.rows.map(r => r.prenom); return n.length ? pick(n) : "Quelqu'un"; })
+                       .replace(/\{moi\}/g, S.me && S.me !== "Test" ? S.me : "boulet");
+    // fausses notifications
+    const notifs = L("notifs"); let lastN = null;
+    function notif() {
+      if (notifs.length && S.rows.length && !document.hidden && !busy()) {
+        let t = pick(notifs); if (notifs.length > 1) while (t === lastN) t = pick(notifs); lastN = t;
+        const n = el("div", { class: "fake-notif", onclick: () => n.remove() }, el("b", { text: "QG Vacances · à l'instant" }), el("span", { text: fill(t) }));
+        document.body.append(n); SFX.pop(); setTimeout(() => n.classList.add("out"), 5200); setTimeout(() => n.remove(), 5800);
+      }
+      setTimeout(notif, 45000 + Math.random() * 45000);
+    }
+    setTimeout(notif, 20000 + Math.random() * 15000);
+    // titre de l'onglet quand on part / message au retour
+    const title0 = document.title, ong = L("onglet"), ret = L("retour");
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { if (ong.length) document.title = fill(pick(ong)); }
+      else { document.title = title0; if (ret.length && Math.random() < .6) setTimeout(() => toast(pick(ret)), 400); }
+    });
+    // inactivité
+    const ina = L("inactif"); let idle, idleCount = 0;
+    const resetIdle = () => { clearTimeout(idle); if (ina.length && idleCount < 3) idle = setTimeout(() => { if (!document.hidden && !busy()) { idleCount++; toast(pick(ina)); SFX.boing(); } resetIdle(); }, 60000); };
+    ["pointerdown", "keydown", "scroll", "touchstart"].forEach(e => addEventListener(e, resetIdle, { passive: true })); resetIdle();
+    // clics sur les boutons
+    const bt = L("boutons"); let lastQuip = 0;
+    document.addEventListener("click", e => {
+      if (!bt.length || !e.target.closest(".btn, .chip, .who, .opt, .tier, .rank, .niv-b")) return;
+      if (Date.now() - lastQuip < 25000 || Math.random() > .07) return;
+      lastQuip = Date.now(); setTimeout(() => { if (!busy()) toast(pick(bt)); }, 700);
+    });
+    // bonjour selon l'heure
+    const H = B.heures || {}, h = new Date().getHours();
+    const slot = h < 6 ? "nuit" : h < 11 ? "matin" : h < 14 ? "midi" : h < 18 ? "aprem" : h < 23 ? "soir" : "nuit";
+    if (Array.isArray(H[slot]) && H[slot].length) setTimeout(() => toast(pick(H[slot])), 2500);
+    // mots secrets
+    const SEC = B.secrets && typeof B.secrets === "object" ? B.secrets : {}; let buf = "";
+    document.addEventListener("keydown", e => {
+      if (e.target.closest && e.target.closest("input, textarea, select")) return;
+      if (!e.key || e.key.length !== 1) return;
+      buf = (buf + e.key.toLowerCase()).slice(-20);
+      for (const [w, v] of Object.entries(SEC)) if (buf.endsWith(w) && v) { buf = ""; toast(v.msg || "🤫"); confetti(Array.isArray(v.emojis) ? v.emojis : undefined); SFX.tada(); break; }
+    });
+    // copier / clic droit
+    const cp = L("copie"), cd = L("clicDroit");
+    document.addEventListener("copy", () => { if (cp.length) setTimeout(() => toast(pick(cp)), 100); });
+    document.addEventListener("contextmenu", () => { if (cd.length && Math.random() < .5) toast(pick(cd)); });
+    // bas de page
+    const bp = L("basDePage");
+    if (bp.length) {
+      let i = Math.floor(Math.random() * bp.length);
+      const f = el("footer", { class: "foot-joke", text: bp[i] });
+      document.getElementById("app").after(f);
+      setInterval(() => { i = (i + 1) % bp.length; f.classList.remove("pop"); void f.offsetWidth; f.textContent = bp[i]; f.classList.add("pop"); }, 8000);
+    }
+  })();
+
   const cfg = window.QG_CONFIG || {};
   if (!window.supabase || !window.supabase.createClient) { app.replaceChildren(setupView("La librairie Supabase n'a pas pu se charger (connexion internet ?).")); return; }
   if (!cfg.SUPABASE_URL || !cfg.SUPABASE_KEY || /TON-PROJET|COLLE_TA_CLE/.test(cfg.SUPABASE_URL + cfg.SUPABASE_KEY)) { app.replaceChildren(setupView("Il manque l'adresse et la clé Supabase dans config.js.")); return; }
