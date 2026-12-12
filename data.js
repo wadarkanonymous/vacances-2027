@@ -69,7 +69,7 @@ window.QG = {
   ],
 
   TAGLINES: [
-    "10 destinations, 1 seul gagnant, 0 excuse.",
+    "8 destinations, 1 seul gagnant, 0 excuse.",
     "Approuvé par la tante de Clément. Enfin, presque.",
     "Site 100 % artisanal, 0 % sérieux.",
     "Aucun pote n'a été maltraité pendant la création de ce site (sauf Paul).",
@@ -94,19 +94,19 @@ window.QG = {
 
   // 🎯 Onglet "Le programme" : ce qu'on fait là-bas. dest = destinations (id) où cette envie colle bien.
   ENVIES: [
-    { id: "tourisme", e: "🏛️", t: "Tourisme & visites", q: "Monuments, vieilles pierres, guide qui parle trop vite.", dest: [17, 4, 2, 18, 14] },
-    { id: "fete", e: "🎉", t: "Faire la fête", q: "Dormir, c'est pour les morts. On dormira en septembre.", dest: [2, 14, 18, 13, 15] },
-    { id: "plage", e: "🏖️", t: "Plage & bronzette", q: "Objectif : rentrer couleur homard.", dest: [1, 2, 14, 15, 13, 17] },
+    { id: "tourisme", e: "🏛️", t: "Tourisme & visites", q: "Monuments, vieilles pierres, guide qui parle trop vite.", dest: [17, 4, 18, 14] },
+    { id: "fete", e: "🎉", t: "Faire la fête", q: "Dormir, c'est pour les morts. On dormira en septembre.", dest: [14, 18, 13, 15] },
+    { id: "plage", e: "🏖️", t: "Plage & bronzette", q: "Objectif : rentrer couleur homard.", dest: [1, 14, 15, 13, 17] },
     { id: "chill", e: "😴", t: "Chill total", q: "Hamac, sieste, et ne rien prévoir du tout.", dest: [1, 13, 15, 16] },
-    { id: "sport", e: "🏄", t: "Sport & aventure", q: "Surf, rando, plongée… et au moins une entorse.", dest: [3, 16, 15] },
-    { id: "bouffe", e: "🍝", t: "Bouffe & spécialités", q: "On vient pour manger, le reste c'est du bonus.", dest: [17, 4, 18, 2] },
+    { id: "sport", e: "🏄", t: "Sport & aventure", q: "Surf, rando, plongée… et au moins une entorse.", dest: [16, 15] },
+    { id: "bouffe", e: "🍝", t: "Bouffe & spécialités", q: "On vient pour manger, le reste c'est du bonus.", dest: [17, 4, 18] },
     { id: "culture", e: "🎨", t: "Culture & musées", q: "Faire semblant de comprendre l'art contemporain.", dest: [17, 18, 4] },
-    { id: "roadtrip", e: "🚐", t: "Road trip", q: "8 h de route, 3 playlists, 1 seul qui conduit.", dest: [3, 16, 13] },
-    { id: "nature", e: "🌿", t: "Nature & paysages", q: "Cascades, volcans, et 400 photos du même coucher de soleil.", dest: [3, 15, 14] },
-    { id: "apero", e: "🍻", t: "Bars & apéro", q: "Le spritz de 18 h est non négociable.", dest: [18, 13, 16, 2, 17, 14] },
+    { id: "roadtrip", e: "🚐", t: "Road trip", q: "8 h de route, 3 playlists, 1 seul qui conduit.", dest: [16, 13] },
+    { id: "nature", e: "🌿", t: "Nature & paysages", q: "Cascades, volcans, et 400 photos du même coucher de soleil.", dest: [15, 14] },
+    { id: "apero", e: "🍻", t: "Bars & apéro", q: "Le spritz de 18 h est non négociable.", dest: [18, 13, 16, 17, 14] },
     { id: "parcs", e: "🎢", t: "Activités fun", q: "Parc aquatique, karting, quad : retour en enfance.", dest: [13, 18, 16] },
     { id: "shopping", e: "🛍️", t: "Shopping & marchés", q: "Revenir avec 12 aimants de frigo et un tapis inutile.", dest: [4, 18] },
-    { id: "insta", e: "📸", t: "Spots Insta", q: "Si c'est pas posté, c'est pas arrivé.", dest: [2, 1, 14, 3] }
+    { id: "insta", e: "📸", t: "Spots Insta", q: "Si c'est pas posté, c'est pas arrivé.", dest: [1, 14] }
   ],
   ENVIE_NIV: [
     { v: 3, e: "🔥", t: "À fond" },
@@ -122,18 +122,6 @@ window.QG = {
       fact: "Sous la dictature d'Enver Hoxha, le pays s'est couvert d'environ 170 000 bunkers. Certains sont devenus des bars, des musées ou des chambres d'hôtel.",
       acts: ["🏖️ Plages de Ksamil et Dhërmi", "💧 Source du Blue Eye (Syri i Kaltër)", "🏛️ Musée Bunk'Art à Tirana", "🚣 Rafting dans les canyons de l'Osum", "🏰 Gjirokastër, la ville de pierre"],
       vol: 180, jour: 45 },
-    { id: 2, name: "Grèce", sub: "Cyclades (Naxos, Ios, Paros)", zone: "🌍 Europe – Méditerranée", emoji: "⛴️",
-      langs: "Grec", meteo: "☀️ 28-32°C, vent meltem, mer à ~24°C",
-      joke: "Pourquoi les dieux grecs vivaient sur l'Olympe ? Parce que le loyer à Mykonos était déjà hors de prix.",
-      fact: "L'hymne national grec compte 158 strophes, un des plus longs du monde. Heureusement, on n'en chante que les deux premières.",
-      acts: ["⛴️ Island hopping en ferry", "🎉 Soirées à Ios", "🛵 Tour de l'île en quad", "🛶 Kayak aux grottes de Kleftiko (Milos)", "🌅 Coucher de soleil à Oia (Santorin)"],
-      vol: 250, jour: 85 },
-    { id: 3, name: "Islande", sub: "Ring Road en van", zone: "🌍 Europe – Grand Nord", emoji: "🌋",
-      langs: "Islandais (anglais très parlé)", meteo: "🌤️ 10-15°C, soleil de minuit (jour 24h/24)",
-      joke: "En été, le soleil ne se couche jamais en Islande. Comme Max en soirée : techniquement il est debout, mais personne sait dans quel état.",
-      fact: "Tout le monde est un peu cousin là-bas : une appli permet aux Islandais de vérifier s'ils sont de la même famille avant un premier rencard.",
-      acts: ["🚐 Road trip sur la Ring Road", "♨️ Sources chaudes (Sky Lagoon, Mývatn)", "🐋 Baleines à Húsavík", "🧊 Rando sur glacier (Sólheimajökull)", "🌋 Volcans de la péninsule de Reykjanes"],
-      vol: 350, jour: 160 },
     { id: 4, name: "Maroc", sub: "Marrakech + Taghazout", zone: "🌍 Afrique du Nord", emoji: "🐪",
       langs: "Arabe et amazigh (tamazight) officiels · darija au quotidien · français très parlé", meteo: "🔥 35-40°C à Marrakech, ~25°C sur la côte",
       joke: "Au souk, si tu payes le premier prix annoncé, le vendeur t'offre le thé. Par pitié.",
