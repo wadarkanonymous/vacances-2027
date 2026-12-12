@@ -82,6 +82,12 @@ notify pgrst, 'reload schema';
 select prenom, mois_ordre, semaines, palier, updated_at from public.participants order by prenom;
 
 -- =====================================================================
+-- V5 : onglet "Le programme" (ce qu'on fait là-bas)
+-- =====================================================================
+alter table public.participants add column if not exists envies jsonb not null default '{}'::jsonb;
+grant update (envies) on public.participants to anon, authenticated;
+
+-- =====================================================================
 -- 7) PHASE DE TEST : remise à zéro de toutes les réponses depuis le site
 --    Le code secret est vérifié ici, dans la base (il n'apparaît pas dans le site).
 --    ⚠️ Remplace CHANGE-MOI par ton code avant de lancer, et supprime cette
@@ -97,10 +103,27 @@ begin
   update public.participants set
     mois_ideal = null, dates = null, mois_planb = null, mois_impossible = null,
     duree = null, mot = null, palier = null, role = null,
-    votes = '{}'::jsonb, mois_ordre = '[]'::jsonb, mois_impossibles = '[]'::jsonb, semaines = '[]'::jsonb
+    votes = '{}'::jsonb, mois_ordre = '[]'::jsonb, mois_impossibles = '[]'::jsonb, semaines = '[]'::jsonb, envies = '{}'::jsonb
   where true;
   get diagnostics n = row_count;
   return n;
 end $$;
 revoke all on function public.reset_qg(text) from public;
 grant execute on function public.reset_qg(text) to anon, authenticated;
+
+-- =====================================================================
+-- 8) Ajouter un pote oublié depuis le site (prénom vérifié ici, 15 personnes max)
+create or replace function public.add_pote(nom text) returns text
+language plpgsql security definer set search_path = public as $$
+declare p text := btrim(regexp_replace(coalesce(nom, ''), '\s+', ' ', 'g'));
+begin
+  if char_length(p) < 2 or char_length(p) > 20 then raise exception 'Le prénom doit faire entre 2 et 20 lettres'; end if;
+  if p !~ '^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ ''-]*$' then raise exception 'Que des lettres, espaces, tirets ou apostrophes'; end if;
+  if lower(p) = 'test' then raise exception 'Prénom réservé'; end if;
+  if exists (select 1 from participants where lower(prenom) = lower(p)) then raise exception 'Ce prénom existe déjà'; end if;
+  if (select count(*) from participants) >= 15 then raise exception 'La bande est complète (15 max)'; end if;
+  insert into participants (prenom) values (p);
+  return p;
+end $$;
+revoke all on function public.add_pote(text) from public;
+grant execute on function public.add_pote(text) to anon, authenticated;

@@ -480,3 +480,7 @@ body.kro { filter: hue-rotate(40deg) saturate(1.4); }
 .verdict-hero h2 { margin-top: 4px; }
 #tabs { overflow-x: auto; scrollbar-width: none; }
 #tabs::-webkit-scrollbar { display: none; }
+.who.add { border-style: dashed !important; background: #eef9f6 !important; }
+.add-pote { grid-column: 1 / -1; background: #fff; border: 3px dashed var(--sea); border-radius: var(--radius); padding: 12px; text-align: left; }
+.add-pote .row { display: flex; gap: 8px; margin: 8px 0 6px; }
+.add-pote input { flex: 1; min-width: 0; }

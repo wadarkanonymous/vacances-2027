@@ -539,7 +539,30 @@
       funBlock("qui"), Q("👋", "Salut ! T'es qui ?", "Clique sur ton prénom. Pas de triche, on voit tout 👀"),
       el("div", { class: "who-grid" }, S.rows.map(r => el("button", { class: "who", onclick: () => startAs(r.prenom) },
         shame(r).face + " " + r.prenom, el("small", { text: Math.round(progress(r) * 100) + " % rempli" }))),
-        el("button", { class: "who test", onclick: () => startAs(TEST) }, "🧪 Test", el("small", { text: "pour essayer, rien n'est enregistré" }))));
+        el("button", { class: "who test", onclick: () => startAs(TEST) }, "🧪 Test", el("small", { text: "pour essayer, rien n'est enregistré" })),
+        el("button", { class: "who add", onclick: e => { e.currentTarget.replaceWith(addPoteForm()); } }, "➕ Ajouter un pote", el("small", { text: "si quelqu'un a été oublié" }))));
+  }
+  // ➕ Ajouter un prénom oublié (vérifié côté base par la fonction add_pote)
+  function addPoteForm() {
+    const input = el("input", { type: "text", maxlength: "20", placeholder: "Son prénom", autocomplete: "off" });
+    const go2 = async btn => {
+      const nom = input.value.trim().replace(/\s+/g, " ");
+      if (nom.length < 2) { toast("Un vrai prénom, stp 🙄", true); return; }
+      if (S.rows.some(r => r.prenom.toLowerCase() === nom.toLowerCase()) || nom.toLowerCase() === "test") { toast("Ce prénom existe déjà 👀", true); return; }
+      btn.disabled = true;
+      const { data, error } = await sb.rpc("add_pote", { nom });
+      btn.disabled = false;
+      if (error) { toast("Pas ajouté : " + String(error.message || "erreur").replace(/^.*?: /, ""), true); return; }
+      const p = typeof data === "string" ? data : nom;
+      upsertLocal({ prenom: p, votes: {} }); SFX.tada(); confetti(["🎉", "👋", "🥳"]);
+      toast(`🎉 Bienvenue dans la bande, ${p} ! (enfin… on t'avait oublié 😬)`);
+      load(); startAs(p);
+    };
+    const btn = el("button", { class: "btn", type: "button", text: "Ajouter →", onclick: e => go2(e.currentTarget) });
+    input.addEventListener("keydown", e => { if (e.key === "Enter") go2(btn); });
+    setTimeout(() => input.focus(), 50);
+    return el("div", { class: "add-pote" }, el("b", { text: "➕ Qui a-t-on oublié ?" }), el("div", { class: "row" }, input, btn),
+      el("div", { class: "small muted", text: "Il apparaîtra pour toute la bande. Vérifie l'orthographe, on ne peut pas le retirer depuis le site." }));
   }
 
   function screenMois() {
