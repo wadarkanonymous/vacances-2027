@@ -484,9 +484,9 @@
   // ======================================================================
   // QUESTIONNAIRE : un écran à la fois
   // ======================================================================
-  const SCREENS = ["qui", "mois", "impossibles", "semaines", "duree", "role", "mot", "budget"]
+  const SCREENS = ["qui", "mois", "impossibles", "semaines", "duree", "role", "mot", "budget", "envies"]
     .concat(DEST.map((_, k) => "vote" + k), ["fin"]);
-  const PART = s => (["mois", "impossibles", "semaines", "duree", "role", "mot"].includes(s) ? 1 : s === "budget" ? 2 : s.startsWith("vote") ? 3 : s === "fin" ? 4 : 0);
+  const PART = s => (["mois", "impossibles", "semaines", "duree", "role", "mot"].includes(s) ? 1 : s === "budget" ? 2 : s === "envies" ? 3 : s.startsWith("vote") ? 4 : s === "fin" ? 5 : 0);
 
   function startAs(name) {
     S.me = name; store.set("qg_me", name);
@@ -496,7 +496,7 @@
     S.draft = {
       mois_ordre: ordre(r), mois_impossibles: impossibles(r), semaines: semaines(r),
       duree: Number.isFinite(r.duree) ? r.duree : 7, role: r.role || null, mot: r.mot || "",
-      palier: TIERS[r.palier] ? r.palier : null, votes: votesOf(r)
+      palier: TIERS[r.palier] ? r.palier : null, votes: votesOf(r), envies: Object.assign({}, enviesOf(r))
     };
     go(1);
   }
@@ -513,9 +513,9 @@
     const part = PART(id);
     const pct = Math.round(S.i / (SCREENS.length - 1) * 100);
     const head = el("div", { class: "flight" },
-      el("div", { class: "flight-labels" }, ["Dispos", "Budget", "Votes", "Fini"].map((t, k) => el("span", { class: part === k + 1 ? "on" : part > k + 1 ? "done" : "", text: t }))),
+      el("div", { class: "flight-labels" }, ["Dispos", "Budget", "Programme", "Votes", "Fini"].map((t, k) => el("span", { class: part === k + 1 ? "on" : part > k + 1 ? "done" : "", text: t }))),
       el("div", { class: "flight-track" }, el("i", { style: `width:${pct}%` }), el("span", { class: "plane", style: `left:${pct}%`, text: "✈️" })));
-    const screens = { mois: screenMois, impossibles: screenImpossibles, semaines: screenSemaines, duree: screenDuree, role: screenRole, mot: screenMot, budget: screenBudget, fin: screenFin };
+    const screens = { mois: screenMois, impossibles: screenImpossibles, semaines: screenSemaines, duree: screenDuree, role: screenRole, mot: screenMot, budget: screenBudget, envies: screenEnvies, fin: screenFin };
     const body = id.startsWith("vote") ? screenVote(Number(id.slice(4))) : screens[id]();
     const fun = id.startsWith("vote") ? funBlock("vote" + DEST[Number(id.slice(4))].id, true) : funBlock(id);
     return el("div", { class: "wizard" }, head, el("div", { class: "screen pop" }, fun, body));
@@ -668,6 +668,38 @@
         if (!d.palier) { toast("Choisis ton palier, même si ça pique 🐕", true); return false; }
         return save({ palier: d.palier });
       })];
+  }
+
+  function screenEnvies() {
+    const d = S.draft;
+    if (!ENVIES.length || !NIV.length) return [Q("🎯", "Le programme", "Rien à noter ici."), nav(() => true)];
+    const count = el("span", { class: "tag" });
+    const paintCount = () => { count.textContent = `${ENVIES.filter(x => Number.isFinite(d.envies[x.id])).length}/${ENVIES.length} notées`; };
+    const row = x => {
+      const box = el("div", { class: "envie" });
+      const paint = () => {
+        const cur = d.envies[x.id];
+        box.className = "envie" + (Number.isFinite(cur) ? " set" : "");
+        box.replaceChildren(
+          el("div", { class: "envie-h" }, el("span", { class: "envie-e", text: x.e }), el("div", null, el("b", { text: x.t }), el("div", { class: "small muted", text: x.q }))),
+          el("div", { class: "niv" }, NIV.map(n => el("button", { type: "button", class: "niv-b" + (cur === n.v ? " on" : "") + (n.v < 0 ? " ban" : n.v >= 3 ? " fire" : ""), title: n.t,
+            onclick: () => {
+              if (d.envies[x.id] === n.v) delete d.envies[x.id]; else d.envies[x.id] = n.v;
+              SFX[n.v >= 3 ? "ding" : n.v < 0 ? "sad" : "pop"]();
+              if (n.v >= 3 && d.envies[x.id] === n.v && Math.random() < .3) confetti(["🔥", x.e, "✨"]);
+              paint(); paintCount();
+            } }, el("span", { text: n.e }), el("small", { text: n.t })))));
+      };
+      paint(); return box;
+    };
+    paintCount();
+    return [Q("🎯", "Et une fois là-bas, on fait quoi ?", "Note chaque activité. 🔥 = à fond, 🚫 = plutôt crever. Ça construit le programme de la bande."),
+      el("div", { class: "vote-top" }, count),
+      el("div", { class: "envies" }, ENVIES.map(row)),
+      nav(async () => {
+        if (!ENVIES.some(x => Number.isFinite(d.envies[x.id]))) { toast("Note au moins une activité, sinon ce sera sieste pour tout le monde 😴", true); return false; }
+        return save({ envies: Object.assign({}, d.envies) });
+      }, { skip: "Passer" })];
   }
 
   function screenVote(k) {
