@@ -44,7 +44,6 @@ window.QG_TWEETS = [
   "https://x.com/gnomoambulantxt/status/2131229734457450805",
   "https://x.com/Tashster/status/2131483008800596019",
   "https://x.com/joeshitposts/status/2131483912698290231",
-  "https://x.com/quintuplepote/status/2112607612357460268",
   "https://x.com/gifooc/status/2084617345763549524",
   "https://x.com/gifshitpost/status/2130416537207234869",
   "https://x.com/_jonathan50/status/2128234402773864465",
